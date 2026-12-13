@@ -167,7 +167,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 })();
 </script>
 
-<nav aria-label="Personagens"><a href="#solan">Solan</a><a href="#elandril">Elandril</a><span class="nsep" aria-hidden="true"></span><a href="#iluminuras">Iluminuras</a><a href="#combate">Combate</a><a href="#cronicas">Crônicas</a></nav>
+<nav aria-label="Personagens"><a href="#solan">Solan</a><a href="#elandril">Elandril</a><span class="nsep" aria-hidden="true"></span><a href="#iluminuras">Iluminuras</a><a href="#combate">Combate</a><a href="#cronicas">Crônicas</a><a href="#ficha">Ficha</a></nav>
 <script>
 (function(){const N=document.querySelector('nav');if(!N)return;const nv=document.createElement('div');nv.className='nscroll';[...N.childNodes].forEach(c=>nv.appendChild(c));N.prepend(nv);const mq=matchMedia('(max-width:760px)');
 function go(sm){if(!mq.matches)return;const a=nv.querySelector('a[aria-current=page]')||nv.querySelector('a[href="'+location.hash+'"]');if(!a)return;const L=a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2+20;nv.scrollTo({left:Math.max(0,L),behavior:sm?'smooth':'auto'})}
@@ -2055,6 +2055,7 @@ for(const k in C){
   return T}
  function drawStats(){const T=tips(),vals={ca:ca(),spd:T.spd.v+' m',pp:T.pp.v};root.querySelectorAll('.stat[data-st]').forEach(el=>{const id=el.dataset.st,t=T[id];if(!t)return;const b=el.querySelector('b');if(vals[id]!=null&&b.textContent!=String(vals[id]))b.textContent=vals[id];const lab=el.querySelector('span').textContent;const st=t.bad.length&&!t.good.length?'dn':t.good.length&&!t.bad.length?'up':t.bad.length?'mx':'';el.classList.remove('up','dn','mx');if(st)el.classList.add(st);el.querySelector('.stp').innerHTML=`<b>${lab}</b>${t.r.map(([n,v])=>`<span class="sr"><span>${n}</span><em class="${String(v).startsWith('−')?'neg':''}">${v}</em></span>`).join('')}<span class="sr tot"><span>Total</span><em>${b.textContent}</em></span>${t.good.map(x=>`<span class="sm up">▲ ${x}</span>`).join('')}${t.bad.map(x=>`<span class="sm dn">▼ ${x}</span>`).join('')}${t.tip?`<span class="sm">${t.tip}</span>`:''}`})}
  const ca=()=>{const ar=S.inv.find(x=>x.eq&&x.t==='armadura');let v=10+DEX;if(ar&&ar.a&&ARM[ar.a]){const[,b,m]=ARM[ar.a];v=b+(m===9?DEX:Math.min(DEX,m))}if(S.inv.some(x=>x.eq&&x.t==='escudo'))v+=2;return v};
+ (window.GRIMSHEET=window.GRIMSHEET||{})[k]=()=>({S,c,ca:ca(),NAME,sh:SH[k],items:c.items,sp:SP[k],roll:ROLL,cond:COND,cn:CN});
  const ic=t=>`<svg class="ic" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">${ICO[t]||ICO.item}</svg>`;
  const lab={item:'Item',arma:'Arma',armadura:'Armadura',escudo:'Escudo',foco:'Foco'};
  let confirmDel=null;
@@ -2106,6 +2107,7 @@ for(const k in C){
  S.slots=S.slots.map(norm);S.hd=norm(S.hd);
  let prev=null;
  function draw(){
+  try{document.dispatchEvent(new CustomEvent('grim-sheet',{detail:k}))}catch(e){}
   drawInv();
   document.getElementById(k+'-chero').innerHTML=concIcon()+effIcons()+condIcons();
   {const ef=concIcon()+effIcons();document.getElementById(k+'-effs').innerHTML=ef||'<span class="note" style="margin:0">Nenhum efeito ativo.</span>'}
@@ -2278,7 +2280,7 @@ lb.addEventListener('click',e=>{if(e.target===lb)lbShut()});
 lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openAt(cur-1);if(e.key==='ArrowRight')openAt(cur+1)});
 gdraw();
 }
-const route=()=>{const c=location.hash==='#elandril'?'ela':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'?'cmb':location.hash==='#cronicas'?'cro':'sol';{const m=document.getElementById(c);if(m&&document.documentElement.dataset.c!==c){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}}document.documentElement.dataset.c=c;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===({ela:'#elandril',ilu:'#iluminuras',sol:'#solan',cmb:'#combate',cro:'#cronicas'})[c]?'page':'false'));document.title=c==='ela'?'Grimório de Solan · Elandril':c==='ilu'?'Grimório de Solan · Iluminuras':c==='cmb'?'Grimório de Solan · Combate':c==='cro'?'Grimório de Solan · Crônicas':'Grimório de Solan'};
+const route=()=>{const c=location.hash==='#elandril'?'ela':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'?'cmb':location.hash==='#cronicas'?'cro':location.hash==='#ficha'?'fic':'sol';{const m=document.getElementById(c);if(m&&document.documentElement.dataset.c!==c){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}}document.documentElement.dataset.c=c;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===({ela:'#elandril',ilu:'#iluminuras',sol:'#solan',cmb:'#combate',cro:'#cronicas',fic:'#ficha'})[c]?'page':'false'));document.title=c==='ela'?'Grimório de Solan · Elandril':c==='ilu'?'Grimório de Solan · Iluminuras':c==='cmb'?'Grimório de Solan · Combate':c==='cro'?'Grimório de Solan · Crônicas':c==='fic'?'Grimório de Solan · Ficha':'Grimório de Solan'};
 const RM=matchMedia('(prefers-reduced-motion: reduce)'),FX=document.getElementById('fx');
 document.addEventListener('click',e=>{
  const s=e.target.closest('summary');if(!s)return;const d=s.parentElement;
@@ -2296,7 +2298,7 @@ document.addEventListener('click',e=>{
 });
 let lastPt=null,busy=null;
 document.querySelector('nav').addEventListener('pointerdown',e=>{lastPt=[e.clientX,e.clientY]});
-const tabOf=()=>location.hash==='#elandril'?'ela':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'?'cmb':location.hash==='#cronicas'?'cro':'sol';
+const tabOf=()=>location.hash==='#elandril'?'ela':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'?'cmb':location.hash==='#cronicas'?'cro':location.hash==='#ficha'?'fic':'sol';
 function transition(c,swap){
  if(busy)busy();
  if(RM.matches||!FX.animate){swap();return}
@@ -2324,6 +2326,10 @@ function transition(c,swap){
   const pg=mk('div','position:absolute;inset:0;transform-origin:50% 0;background:#efe6d2 repeating-linear-gradient(0deg,transparent 0 31px,rgba(138,90,43,.1) 31px 32px);box-shadow:0 20px 60px rgba(40,25,10,.5)'),rod=mk('div','position:absolute;left:0;right:0;height:18px;top:0;background:linear-gradient(#a4743f,#6e4a24);border-radius:9px;box-shadow:0 4px 10px rgba(0,0,0,.4)');
   seq(()=>Promise.all([go(pg,[{transform:'scaleY(0)'},{transform:'scaleY(1)'}],{duration:440,easing:'cubic-bezier(.3,.7,.3,1)'}),go(rod,[{transform:'translateY(0)'},{transform:`translateY(${H-18}px)`}],{duration:440,easing:'cubic-bezier(.3,.7,.3,1)'})]),
       ()=>Promise.all([go(pg,[{transform:'scaleY(1)',opacity:1},{transform:'scaleY(1)',opacity:0}],{duration:380,easing:'ease-in'}),go(rod,[{opacity:1},{opacity:0}],{duration:300})]));
+ }else if(c==='fic'){
+  const pg=mk('div','position:absolute;left:50%;top:50%;width:min(70vw,420px);aspect-ratio:210/297;margin:0;background:#f7f1e3;box-shadow:0 30px 80px rgba(0,0,0,.6);border-radius:4px;background-image:repeating-linear-gradient(transparent 0 22px,rgba(138,90,43,.12) 22px 23px)'),bg=mk('div','position:absolute;inset:0;background:#211e1b;opacity:0');FX.insertBefore(bg,pg);
+  seq(()=>Promise.all([go(bg,[{opacity:0},{opacity:1}],{duration:300}),go(pg,[{transform:'translate(-50%,40vh) rotate(-8deg)',opacity:0},{transform:'translate(-50%,-50%) rotate(0)',opacity:1}],{duration:460,easing:'cubic-bezier(.2,.8,.3,1)'})]),
+      ()=>Promise.all([go(pg,[{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate(-50%,-50%) scale(2.4)',opacity:0}],{duration:420,easing:'ease-in'}),go(bg,[{opacity:1},{opacity:0}],{duration:420})]));
  }else if(c==='cmb'){
   const a1=mk('div','position:absolute;inset:0;background:#110d0c;clip-path:polygon(0 0,100% 0,0 100%);border:0'),a2=mk('div','position:absolute;inset:0;background:#1a1413;clip-path:polygon(100% 0,100% 100%,0 100%)'),ln=mk('div',`position:absolute;left:50%;top:50%;width:${Math.hypot(W,H)*1.2}px;height:4px;margin-left:${-Math.hypot(W,H)*.6}px;background:linear-gradient(90deg,transparent,#d9773f 30%,#ffd2a8 50%,#d9773f 70%,transparent);transform:rotate(${-Math.atan2(H,W)*180/Math.PI}deg) scaleX(0);box-shadow:0 0 18px #d9773f`);
   seq(()=>Promise.all([go(a1,[{transform:'translate(-100%,-100%)'},{transform:'translate(0,0)'}],{duration:380,easing:'cubic-bezier(.6,0,.3,1)'}),go(a2,[{transform:'translate(100%,100%)'},{transform:'translate(0,0)'}],{duration:380,easing:'cubic-bezier(.6,0,.3,1)'}),go(ln,[{transform:`rotate(${-Math.atan2(H,W)*180/Math.PI}deg) scaleX(0)`},{transform:`rotate(${-Math.atan2(H,W)*180/Math.PI}deg) scaleX(1)`}],{duration:380,delay:200,easing:'ease-out'})]),
@@ -2795,5 +2801,242 @@ document.addEventListener('click',e=>{const el=e.target.closest(SEL);if(!el||e.t
 document.addEventListener('pointerleave',e=>{if(e.target.classList&&e.target.classList.contains('tt-x'))e.target.classList.remove('tt-x')},true);
 })();
 </script>
+<style>
+html[data-c=fic] #fic{display:block}
+html[data-c=fic] body{background:#2b2724}
+.fic{--bg:#2b2724;--ink:#2a2118;--dim:#6b5d4c;--acc:#8a5a2b;--line:#b9a88c;color-scheme:light;min-height:100vh;background:radial-gradient(ellipse at 50% 0,#3a342e,#211e1b 70%);color:#2a2118;padding-bottom:60px}
+html[data-c=fic] nav a{color:#a99f8c}
+html[data-c=fic] nav a[href="#ficha"]{color:#e3c891}
+.fictool{position:sticky;top:64px;z-index:4;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:10px 14px;background:rgba(33,30,27,.92);border-bottom:1px solid #4a4239;backdrop-filter:blur(6px)}
+.fictool .fwho{display:inline-flex;gap:3px;padding:3px;border:1px solid #5a5045;border-radius:22px;background:#2b2724}
+.fictool .fwho button{min-height:38px;padding:0 16px;border-radius:19px;border:0;background:none;color:#c8bba6;font:600 14px Cinzel,serif;display:inline-flex;align-items:center;gap:8px}
+.fictool .fwho button img{width:26px;height:26px;border-radius:50%;object-fit:cover;object-position:50% 15%}
+.fictool .fwho button[aria-pressed=true]{background:#e9dfcb;color:#2a2118}
+.fictool .fprint{min-height:40px;padding:0 18px;border-radius:999px;border:1px solid #e3c891;background:#e3c891;color:#2a2118;font:700 14px 'Noto Sans',sans-serif;display:inline-flex;align-items:center;gap:8px}
+.fictool .fprint svg{width:18px;height:18px}
+.fictool .flive{font-size:12px;color:#a99f8c}
+.fpages{display:flex;flex-direction:column;align-items:center;gap:26px;padding:26px 12px 0}
+.fzoom{transform-origin:top center}
+.fpage{width:794px;min-height:1123px;box-sizing:border-box;padding:34px 36px 30px;background:#f7f1e3;background-image:radial-gradient(ellipse at 20% 0,rgba(255,255,255,.7),transparent 60%),radial-gradient(ellipse at 100% 100%,rgba(185,160,120,.18),transparent 60%);box-shadow:0 18px 50px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.2);color:#2a2118;font:12px/1.4 'Noto Sans',sans-serif;position:relative;display:flex;flex-direction:column;gap:12px}
+.fpage h2,.fpage h3,.fpage h4{font-family:Cinzel,serif;margin:0;color:#3a2a18}
+.fpage .pgn{position:absolute;bottom:12px;right:36px;font:italic 11px 'IM Fell English',Georgia,serif;color:#8d7c66}
+.fhead{display:grid;grid-template-columns:250px 1fr;gap:14px;align-items:stretch}
+.fnm{border:2px solid #3a2a18;border-radius:6px 30px 6px 6px;padding:10px 14px 6px;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(255,255,255,.35)}
+.fnm b{font:800 25px/1.1 Cinzel,serif;color:#2a1a0c;text-align:center}.fnm span{text-align:center}
+.fnm span{border-top:1px solid #8d7c66;margin-top:6px;padding-top:2px;font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:#6b5d4c}
+.finfo{border:1px solid #8d7c66;border-radius:6px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px 14px;padding:10px 14px}
+.finfo div{display:flex;flex-direction:column;min-width:0}
+.finfo b{font-weight:600;font-size:12px;line-height:1.25}
+.finfo span,.flab{border-top:1px solid #b9a88c;padding-top:1px;font-size:9px;text-transform:uppercase;letter-spacing:.07em;color:#6b5d4c}
+.fcols{display:grid;grid-template-columns:250px 1fr 1fr;gap:12px;flex:1;align-items:start}
+.fcol{display:flex;flex-direction:column;gap:10px;min-width:0}
+.fbox{border:1px solid #8d7c66;border-radius:8px;padding:8px 10px;background:rgba(255,255,255,.3);position:relative}
+.fbox>h4{font-size:10px;letter-spacing:.08em;text-transform:uppercase;text-align:center;margin-top:4px;color:#5a4630}
+.fbox>h4.top{margin:0 0 6px}
+.fattrs{display:grid;grid-template-columns:72px 1fr;gap:8px}
+.fat{display:flex;flex-direction:column;gap:8px}
+.fa{border:1.5px solid #3a2a18;border-radius:10px 10px 22px 22px;text-align:center;padding:5px 4px 18px;position:relative;background:rgba(255,255,255,.45)}
+.fa span{display:block;font:700 7.6px 'Noto Sans',sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.fa b{display:block;font:800 22px/1.1 Cinzel,serif}
+.fa i{position:absolute;left:50%;bottom:-8px;transform:translateX(-50%);min-width:30px;height:20px;border:1.5px solid #3a2a18;border-radius:10px;background:#f7f1e3;font:600 11px/18px 'Noto Sans',sans-serif;font-style:normal}
+.fat .fa:last-child{margin-bottom:6px}
+.fsm{display:flex;align-items:center;gap:8px;border:1px solid #8d7c66;border-radius:8px;padding:5px 8px;background:rgba(255,255,255,.3)}
+.fsm b{min-width:30px;height:26px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #3a2a18;border-radius:6px;font:700 13px 'Noto Sans',sans-serif;background:rgba(255,255,255,.5)}
+.fsm span{font-size:9.5px;text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.fsaves{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.fsaves li{display:grid;grid-template-columns:9px 22px 1fr;align-items:center;gap:4px;font-size:10px;line-height:1.3;white-space:nowrap}.fsaves li span{overflow:hidden;text-overflow:ellipsis}.fsaves li small{font-size:8px;color:#6b5d4c;margin-left:2px}
+.fsaves li u{text-decoration:none;text-align:right;font-weight:600;border-bottom:1px solid #b9a88c}
+.dot{width:8px;height:8px;border-radius:50%;border:1.2px solid #3a2a18;display:inline-block;box-sizing:border-box}
+.dot.fill{background:#3a2a18}
+.dot.ex{background:radial-gradient(circle,#f7f1e3 30%,#3a2a18 32%)}
+.fvit{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fbig{border:1px solid #8d7c66;border-radius:8px;text-align:center;padding:6px 4px;background:rgba(255,255,255,.3)}
+.fbig b{display:block;font:800 22px/1.1 Cinzel,serif}
+.fbig span{font-size:7.6px;text-transform:uppercase;letter-spacing:.03em;font-weight:600}
+.fbig.ca{border-radius:8px 8px 40px 40px;border-width:1.5px;border-color:#3a2a18}
+.fhpbox{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}
+.fhpbox .hpcur{grid-column:1/-1;text-align:center}
+.fhpbox .hpcur b{font:800 28px Cinzel,serif}
+.fhpbox .hpcur small{font-size:12px;color:#6b5d4c;font-weight:600}
+.fhpbar{height:6px;border-radius:3px;background:#e1d6c0;overflow:hidden;margin:4px 0 2px}.fhpbar i{display:block;height:100%;background:#8a3a24}
+.fpips{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.fpip{width:13px;height:13px;border:1.5px solid #3a2a18;border-radius:3px;box-sizing:border-box}
+.fpip.used{background:#3a2a18}
+.fpip.r{border-radius:50%}
+.fds{display:grid;grid-template-columns:auto 1fr;gap:3px 8px;align-items:center;font-size:9.5px;text-transform:uppercase;font-weight:600}
+.fds .fpips{justify-content:flex-start;flex-wrap:nowrap}
+.ftab{width:100%;border-collapse:collapse;font-size:10.5px}
+.ftab th{font-size:8.5px;text-transform:uppercase;letter-spacing:.05em;text-align:left;color:#6b5d4c;border-bottom:1px solid #8d7c66;padding:2px 3px}
+.ftab td{border-bottom:1px solid #d9ccb2;padding:3px 3px;vertical-align:top}
+.ftab td:nth-child(2){white-space:nowrap;font-weight:600}
+.fcoins{display:flex;gap:4px;margin-bottom:6px}
+.fcoins div{flex:1;border:1px solid #8d7c66;border-radius:12px;text-align:center;padding:2px 0;background:rgba(255,255,255,.4)}
+.fcoins b{display:block;font:700 12px 'Noto Sans',sans-serif}.fcoins span{font-size:8px;font-weight:700}
+.feq{list-style:none;margin:0;padding:0;columns:1;font-size:10.5px}
+.feq li{padding:1px 0;border-bottom:1px dotted #c9b99c;display:flex;gap:6px}
+.feq li em{font-style:normal;color:#6b5d4c;margin-left:auto;white-space:nowrap}
+.feq li.iseq b::after{content:" ◆";font-size:7px;color:#8a5a2b;vertical-align:2px}
+.ffeat{font-size:10.3px;line-height:1.38}
+.ffeat p{margin:0 0 5px}
+.ffeat b{font-family:Cinzel,serif;font-size:10.5px;color:#3a2a18}
+.ffeat .g{font:700 8.5px 'Noto Sans',sans-serif;text-transform:uppercase;letter-spacing:.07em;color:#8a5a2b;margin:7px 0 3px;border-bottom:1px solid #d9ccb2}
+.ffeat .g:first-child{margin-top:0}
+.ftext{font-size:10.5px;line-height:1.45}
+.ftext p{margin:0 0 6px}
+.fconds{display:flex;flex-wrap:wrap;gap:4px}
+.fconds span{border:1px solid #8a3a24;color:#8a3a24;border-radius:999px;padding:0 7px;font-size:10px;font-weight:600}
+.fp2{display:grid;grid-template-columns:260px 1fr;gap:14px;flex:1}
+.fport{border:1.5px solid #3a2a18;border-radius:8px;overflow:hidden;aspect-ratio:2/3;background:#ddd}
+.fport img{width:100%;height:100%;object-fit:cover;object-position:50% 20%;display:block}
+.fquote{font:italic 15px/1.4 'IM Fell English',Georgia,serif;color:#4a3826;text-align:center;padding:6px 10px}
+.flines{flex:1;min-height:120px;background:repeating-linear-gradient(transparent 0 23px,#cdbd9f 23px 24px);margin-top:4px}
+.fstory h3{font-size:12px;margin:8px 0 3px;color:#5a3a1c}
+.fstory h3:first-child{margin-top:0}
+.fstory p{margin:0 0 6px;font-size:11px;line-height:1.5}
+.fstory .pull{font:italic 13px 'IM Fell English',Georgia,serif;color:#5a3a1c;border-left:3px solid #c9a86a;padding-left:10px}
+.fsp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fspg{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1;align-content:start}
+.fsl{border:1px solid #8d7c66;border-radius:8px;background:rgba(255,255,255,.3);overflow:hidden;break-inside:avoid}
+.fsl header{display:flex;align-items:center;gap:8px;padding:5px 10px;background:#3a2a18;color:#f7f1e3}
+.fsl header b{font:800 18px Cinzel,serif;min-width:20px;text-align:center}
+.fsl header span{font:700 9px 'Noto Sans',sans-serif;text-transform:uppercase;letter-spacing:.06em}
+.fsl header .fpips{margin-left:auto}
+.fsl header .fpip{border-color:#f7f1e3}.fsl header .fpip.used{background:#f7f1e3}
+.fsl ul{list-style:none;margin:0;padding:4px 10px 6px}
+.fsl li{display:grid;grid-template-columns:10px 1fr;gap:6px;padding:3px 0;border-bottom:1px solid #d9ccb2;font-size:10.5px;align-items:start}
+.fsl li:last-child{border-bottom:0}
+.fsl li .dot{margin-top:4px}
+.fsl li b{font-weight:700}
+.fsl li small{display:block;color:#6b5d4c;font-size:9.5px;line-height:1.35}
+.fsl li .tg{font:700 8px 'Noto Sans',sans-serif;text-transform:uppercase;color:#8a5a2b;margin-left:4px}
+.fnote{font-size:9.5px;color:#6b5d4c;margin:0}
+.fps{display:none}
+@media(max-width:760px){.fictool{top:57px;flex-wrap:nowrap;gap:8px;padding:8px 10px}.fictool .fwho button{padding:0 10px;font-size:13px}.fictool .fwho button img{width:22px;height:22px}.fictool .flive,.fpl{display:none}.fps{display:inline}.fictool .fprint{padding:0 14px}}
+@media print{
+ @page{size:A4;margin:0}
+ html,body{background:#fff!important}
+ body>*:not(#fic){display:none!important}
+ #fic{display:block!important;background:none!important;padding:0!important;min-height:0}
+ .fictool{display:none!important}
+ .fpages{padding:0;gap:0;display:block}
+ .fzoom{zoom:1!important;transform:none!important}
+ .fpage{width:210mm;height:297mm;min-height:0;box-shadow:none;margin:0;break-after:page;page-break-after:always;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .fpage:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+<main id="fic" class="tab fic" aria-label="Ficha para leitura e impressão">
+ <div class="fictool">
+  <span class="fwho" role="group" aria-label="Personagem"><button type="button" data-fw="sol"><img src="solan.webp" alt="">Solan</button><button type="button" data-fw="ela"><img src="elandril.webp" alt="">Elandril</button></span>
+  <button type="button" class="fprint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 01-1-1v-6a2 2 0 012-2h14a2 2 0 012 2v6a1 1 0 01-1 1h-2"/><rect x="6" y="14" width="12" height="7"/></svg><span class="fpl">Imprimir / Salvar PDF</span><span class="fps">PDF</span></button>
+  <span class="flive">Atualiza sozinha com o que acontece na mesa</span>
+ </div>
+ <div class="fpages"><div class="fzoom" id="fic-pages"></div></div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const strip=h=>String(h||'').replace(/<[^>]+>/g,'');
+const MAIN=$('fic'),PG=$('fic-pages');if(!MAIN||!PG)return;
+PG.style.cssText='display:flex;flex-direction:column;align-items:center;gap:26px';
+const LSK='grim-ficha-who';
+let who=(()=>{try{const v=localStorage.getItem(LSK);if(v==='sol'||v==='ela')return v}catch(e){}return window.GRIM_ME==='ela'?'ela':'sol'})();
+const SPELL={sol:{cls:'Warlock (Hexblade)',attr:'Carisma'},ela:{cls:'Clériga (Conhecimento)',attr:'Sabedoria'}};
+const CORE={sol:{cls:'Warlock do Hexblade 3',lvl:3},ela:{cls:'Clériga do Conhecimento 3',lvl:3}};
+const ATK_ORDER=['Ataques','Truques'];
+const FEAT_G=['Habilidades','Invocações místicas','Raça e antecedente'];
+const lvOf=(it,sp)=>it.g==='Truques'?0:(sp&&sp[it.id]&&sp[it.id].lv)||(/2º/.test(it.g)?2:1);
+function stats(k){const o={};document.querySelectorAll('#'+k+' .stats .stat').forEach(s=>{const b=s.querySelector('b'),l=s.querySelector('span');if(b&&l)o[l.textContent.trim()]=b.textContent.trim()});return o}
+function lore(k){const L=document.querySelector('#'+k+' .lore .lgrid>div');if(!L)return '';const c=L.cloneNode(true);c.querySelectorAll('a').forEach(a=>a.remove());return c.innerHTML}
+function info(sh,n){const r=(sh.info||[]).find(x=>x[0]===n);return r?r[1]:''}
+function render(){
+ const G=window.GRIMSHEET&&window.GRIMSHEET[who];
+ MAIN.querySelectorAll('[data-fw]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.fw===who));
+ if(!G){PG.innerHTML='<div class="fpage"><p>Carregando a ficha…</p></div>';return}
+ const d=G(),S=d.S,sh=d.sh,items=d.items,sp=d.sp||{},ROLL=d.roll||{},st=stats(who);
+ const NAME=document.querySelector('#'+who+' header h1')?.textContent||d.NAME;
+ const cls=document.querySelector('#'+who+' header .cls')?.textContent||'';
+ const quote=document.querySelector('#'+who+' header blockquote')?.textContent||'';
+ const prof=info(sh,'Bônus de proficiência')||'+2';
+ const pp=st['Percepção passiva']||'';
+ const mx=d.c.hp;
+ const pct=Math.max(0,Math.min(100,Math.round(S.hp/mx*100)));
+ const dotRow=(n,v,p)=>`<li><i class="dot${p?' fill':''}"></i><u>${esc(v)}</u><span>${esc(n)}</span></li>`;
+ const skillDot=(n,v,p)=>`<li><i class="dot${p?(/\*/.test(n)?' ex':' fill'):''}"></i><u>${esc(v)}</u><span>${esc(n.replace(/\s*[*†]$/,'').replace(/\s*\((\w+)\)/,''))}<small>${esc((n.match(/\((\w+)\)/)||['',''])[1])}</small></span></li>`;
+ const modOf=v=>{const m=Math.floor((v-10)/2);return (m>=0?'+':'')+m};
+ const attrs=sh.attrs.map(([n,v])=>`<div class="fa"><span>${esc(n)}</span><b>${modOf(v)}</b><i>${v}</i></div>`).join('');
+ /* ataques */
+ const atks=items.filter(it=>ROLL[it.id]&&(it.g==='Ataques'||it.g==='Truques'||it.g==='Magias de pacto'||/Magias/.test(it.g))).map(it=>{const r=ROLL[it.id];const bon=r.hit!=null?'+'+r.hit:r.heal?'—':'CD 12';return `<tr><td>${esc(it.n)}</td><td>${bon}</td><td>${esc(strip(it.b||''))}</td></tr>`}).join('');
+ /* equipamento */
+ const coins=(d.cn||[['pc','PC'],['pp','PP'],['pe','PE'],['po','PO'],['pl','PL']]).map(([id])=>`<div><b>${(S.coins&&S.coins[id])||0}</b><span>${id.toUpperCase()}</span></div>`).join('');
+ const eq=(S.inv||[]).map(x=>`<li class="${x.eq?'iseq':''}"><b>${esc(x.n)}</b>${x.q>1?`<em>×${x.q}</em>`:''}</li>`).join('');
+ /* características */
+ let feats='';FEAT_G.forEach(g=>{const L=items.filter(it=>it.g===g);if(!L.length)return;feats+=`<div class="g">${esc(g)}</div>`+L.map(it=>`<p><b>${esc(it.n)}.</b> ${esc(strip((it.p||[''])[0]))}</p>`).join('')});
+ /* condições */
+ const cn=(S.cond||[]).map(id=>{const r=(d.cond||[]).find(x=>x[0]===id);return r?r[1]:id});
+ if(S.exh)cn.push('Exaustão '+S.exh);
+ const fx=[];if(S.conc)fx.push('Concentração');for(const t of (d.c.tg||[]))if(S.tg&&S.tg[t[0]])fx.push(t[1]);
+ const condHtml=cn.length||fx.length?`<div class="fconds">${cn.map(x=>`<span>${esc(x)}</span>`).join('')}${fx.map(x=>`<span style="border-color:#2c5a8a;color:#2c5a8a">${esc(x)}</span>`).join('')}</div>`:'<p class="fnote">Nenhuma no momento.</p>';
+ const hd=(S.hd||[]).map(u=>`<i class="fpip${u?' used':''}"></i>`).join('');
+ const ds=k=>(S.ds&&S.ds[k]||[]).map(u=>`<i class="fpip r${u?' used':''}"></i>`).join('');
+ const p1=`<section class="fpage">
+  <div class="fhead"><div class="fnm"><b>${esc(NAME)}</b><span>Nome do personagem</span></div>
+   <div class="finfo"><div><b>${esc(info(sh,'Classe e nível'))}</b><span>Classe e nível</span></div><div><b>${esc(info(sh,'Antecedente'))}</b><span>Antecedente</span></div><div><b>${esc(info(sh,'Raça'))}</b><span>Raça</span></div><div><b>${esc(info(sh,'Tendência'))}</b><span>Tendência</span></div><div><b>${esc(info(sh,'Dados de vida'))}</b><span>Dados de vida</span></div><div><b>${esc(info(sh,'Sentidos').split('·')[0]||'—')}</b><span>Sentidos</span></div></div></div>
+  <div class="fcols">
+   <div class="fcol">
+    <div class="fattrs"><div class="fat">${attrs}</div>
+     <div class="fcol" style="gap:8px">
+      <div class="fsm"><b>${S.insp?'★':''}</b><span>Inspiração</span></div>
+      <div class="fsm"><b>${esc(prof)}</b><span>Bônus de proficiência</span></div>
+      <div class="fbox"><ul class="fsaves">${sh.saves.map(([n,v,p])=>dotRow(n,v,p)).join('')}</ul><h4>Testes de resistência</h4></div>
+      <div class="fbox"><ul class="fsaves">${sh.skills.map(([n,v,p])=>skillDot(n,v,p)).join('')}</ul><h4>Perícias</h4></div>
+     </div></div>
+    <div class="fsm"><b>${esc(pp)}</b><span>Sabedoria passiva (Percepção)</span></div>
+    <div class="fbox ftext">${sh.prof.map(([a,b])=>`<p><b>${esc(a)}:</b> ${esc(b)}</p>`).join('')}<h4>Proficiências e idiomas</h4></div>
+   </div>
+   <div class="fcol">
+    <div class="fvit"><div class="fbig ca"><b>${d.ca}</b><span>Classe de armadura</span></div><div class="fbig"><b>${esc(st['Iniciativa']||'')}</b><span>Iniciativa</span></div><div class="fbig"><b>${esc(st['Deslocamento']||'')}</b><span>Deslocamento</span></div></div>
+    <div class="fbox fhpbox"><div class="hpcur"><span class="flab" style="border:0">Pontos de vida atuais</span><br><b>${S.hp}</b> <small>/ ${mx}</small><div class="fhpbar"><i style="width:${pct}%"></i></div></div><div class="fbig"><b style="font-size:16px">${mx}</b><span>Máximo</span></div><div class="fbig"><b style="font-size:16px">${S.temp||0}</b><span>Temporários</span></div></div>
+    <div class="fvit" style="grid-template-columns:.8fr 1.2fr"><div class="fbox"><div class="fpips">${hd}</div><h4>Dados de vida (d8)</h4></div><div class="fbox"><div class="fds"><span>Sucessos</span><div class="fpips">${ds('s')}</div><span>Falhas</span><div class="fpips">${ds('f')}</div></div><h4>Testes contra a morte</h4></div></div>
+    <div class="fbox"><h4 class="top">Ataques e conjuração</h4><table class="ftab"><thead><tr><th>Nome</th><th>Bônus/CD</th><th>Dano/Tipo</th></tr></thead><tbody>${atks}</tbody></table></div>
+    <div class="fbox"><h4 class="top">Condições e efeitos</h4>${condHtml}</div>
+    <div class="fbox" style="flex:1"><h4 class="top">Equipamento</h4><div class="fcoins">${coins}</div><ul class="feq">${eq}</ul><p class="fnote" style="margin-top:4px">◆ equipado</p></div>
+   </div>
+   <div class="fcol"><div class="fbox ffeat" style="flex:1"><h4 class="top">Características e habilidades</h4>${feats}</div></div>
+  </div><span class="pgn">1</span></section>`;
+ const img=document.querySelector('#'+who+' .lore img');
+ const p2=`<section class="fpage">
+  <div class="fhead"><div class="fnm"><b>${esc(NAME)}</b><span>Nome do personagem</span></div><div class="finfo"><div><b>${esc(cls.split('·')[0]||'')}</b><span>Raça</span></div><div><b>${esc(info(sh,'Antecedente'))}</b><span>Antecedente</span></div><div><b>${esc(info(sh,'Tendência'))}</b><span>Tendência</span></div></div></div>
+  <div class="fp2">
+   <div class="fcol"><div class="fport">${img?`<img src="${esc(img.getAttribute('src'))}" alt="">`:''}</div><h4 style="text-align:center;font-size:10px;letter-spacing:.08em;text-transform:uppercase">Aparência</h4>${quote?`<p class="fquote">${esc(quote)}</p>`:''}<div class="fbox ftext"><h4 class="top">Equipamento de partida</h4><ul class="feq">${(sh.eq||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div>
+   <div class="fcol"><div class="fbox fstory"><h4 class="top">História e personalidade</h4>${lore(who)}</div><div class="fbox" style="flex:1;display:flex;flex-direction:column"><h4 class="top">Anotações</h4><div class="flines"></div></div></div>
+  </div><span class="pgn">2</span></section>`;
+ /* magias */
+ const slotsBy={};(d.c.slots||[]).forEach((s,i)=>{const lv=/2º/.test(s[0])?2:1;slotsBy[lv]={name:s[0],used:(S.slots[i]||[])}});
+ const pact=who==='sol';
+ const spells=items.filter(it=>it.g==='Truques'||/Magias/.test(it.g));
+ const byLv={};spells.forEach(it=>{const lv=lvOf(it,sp);(byLv[lv]=byLv[lv]||[]).push(it)});
+ const mrow=it=>{const m=Object.fromEntries(it.m||[]);const org=m['Origem']||'';const dom=/Domínio/.test(org),rit=(sp[it.id]&&sp[it.id].rit)||it.a==='ritual';const det=[m['Alcance'],m['Duração'],m['Componentes']].filter(Boolean).join(' · ');return `<li><i class="dot fill"></i><div><b>${esc(it.n)}</b>${dom?'<span class="tg">Domínio</span>':''}${rit?'<span class="tg">Ritual</span>':''}<small>${esc(det)}</small><small>${esc(strip((it.p||[''])[0]))}</small></div></li>`};
+ const lvBox=lv=>{const L=byLv[lv]||[];const sl=slotsBy[lv]||(pact&&lv===1?null:null);let pips='';if(pact&&lv>0){if(slotsBy[2])pips=lv===2?slotsBy[2].used.map(u=>`<i class="fpip${u?' used':''}"></i>`).join(''):''}else if(sl)pips=sl.used.map(u=>`<i class="fpip${u?' used':''}"></i>`).join('');return `<div class="fsl"><header><b>${lv}</b><span>${lv===0?'Truques':lv+'º nível'}${pact&&lv>0?' · conjuradas no 2º':''}</span><span class="fpips">${pips}</span></header><ul>${L.map(mrow).join('')||'<li><i></i><small>—</small></li>'}</ul></div>`};
+ const lvs=Object.keys(byLv).map(Number).sort((a,b)=>a-b);
+ const p3=`<section class="fpage">
+  <div class="fhead"><div class="fnm"><b>${esc(SPELL[who].cls)}</b><span>Classe conjuradora</span></div>
+   <div class="finfo"><div><b>${SPELL[who].attr}</b><span>Atributo de conjuração</span></div><div><b>${esc(st['CD de magia']||'')}</b><span>CD de resistência</span></div><div><b>${esc(st['Ataque mágico']||st['Ataque']||'')}</b><span>Bônus de ataque mágico</span></div>${pact?'<div><b>2 espaços de 2º nível</b><span>Magia de pacto</span></div><div><b>Descanso curto</b><span>Recupera espaços</span></div>':`<div><b>${esc(info(sh,'Magias preparadas')||'')}</b><span>Magias preparadas</span></div><div><b>Descanso longo</b><span>Recupera espaços</span></div>`}</div></div>
+  <div class="fspg">${lvs.map(lvBox).join('')}</div>
+  <p class="fnote">● ${pact?'Magia conhecida':'Preparada (as de Domínio estão sempre preparadas)'}. Quadrados cheios são espaços já gastos.</p>
+  <span class="pgn">3</span></section>`;
+ PG.innerHTML=p1+p2+p3;fit();
+}
+function fit(){const w=Math.min(1,(document.documentElement.clientWidth-24)/794);PG.style.zoom=w<1?w.toFixed(3):''}
+addEventListener('resize',()=>{if(document.documentElement.dataset.c==='fic')fit()});
+MAIN.addEventListener('click',e=>{const b=e.target.closest('[data-fw]');if(b){who=b.dataset.fw;try{localStorage.setItem(LSK,who)}catch(e){}render();return}if(e.target.closest('.fprint')){render();setTimeout(()=>window.print(),80)}});
+let T=null;const later=()=>{if(document.documentElement.dataset.c!=='fic')return;clearTimeout(T);T=setTimeout(render,120)};
+document.addEventListener('grim-sheet',e=>{if(!e.detail||e.detail===who)later()});
+new MutationObserver(()=>{if(document.documentElement.dataset.c==='fic')render()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-c']});
+addEventListener('beforeprint',()=>{if(document.documentElement.dataset.c==='fic')render()});
+if(document.documentElement.dataset.c==='fic')render();
+})();
+</script>
+
 </body>
 </html>
