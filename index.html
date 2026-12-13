@@ -6,6 +6,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
 <script src="fb-shim.js?v=75984ce5"></script>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.9'%3E%3Cstop offset='0' stop-color='%232a2238'/%3E%3Cstop offset='1' stop-color='%2308080c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 18c7-3 14-3 20 2c6-5 13-5 20-2v30c-7-3-14-3-20 2c-6-5-13-5-20-2z' fill='none' stroke='%23c6a15b' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M32 20v30' stroke='%23c6a15b' stroke-width='3'/%3E%3Cpath d='M32 6l2.2 5.3L40 12l-4.4 3.6L37 21l-5-3-5 3 1.4-5.4L24 12l5.8-.7z' fill='%23f3d27a'/%3E%3C/svg%3E">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Grimório de Solan</title>
@@ -85,13 +86,13 @@ html[data-c=ela] .nsep{color:#5b6577}
 .wgm svg{width:42%;max-width:120px;color:#d9773f;filter:drop-shadow(0 0 18px rgba(217,119,63,.5));animation:wPulse 3s ease-in-out infinite}
 @keyframes wPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 .wskip{margin-top:22px;background:none;border:0;color:#a99f8c;font-size:14px;text-decoration:underline;cursor:pointer;opacity:0;animation:wUp .8s 1.1s ease forwards}
-.wmsg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;pointer-events:none;opacity:0}
+.wmsg{position:absolute;inset:0;box-sizing:border-box;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;pointer-events:none;opacity:0}
 .wel.greet .winner{animation:wAway .6s ease forwards}
 @keyframes wAway{to{opacity:0;transform:scale(.96);filter:blur(4px)}}
 .wel.greet .wmsg{animation:wIn 1s .45s ease forwards}
 @keyframes wIn{from{opacity:0;transform:scale(1.04);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
-.wmsg b{font-family:Cinzel,serif;font-weight:800;font-size:clamp(34px,6vw,64px);color:var(--wc,#f3e6c6);text-shadow:0 0 50px var(--wg,rgba(198,161,91,.4))}
-.wmsg span{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:clamp(18px,2.6vw,26px);color:#d8cfbd;max-width:30ch}
+.wmsg b{display:block;max-width:min(92vw,1000px);margin-inline:auto;text-wrap:balance;line-height:1.15;font-family:Cinzel,serif;font-weight:800;font-size:clamp(34px,6vw,64px);color:var(--wc,#f3e6c6);text-shadow:0 0 50px var(--wg,rgba(198,161,91,.4))}
+.wmsg span{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:clamp(18px,2.6vw,26px);color:#d8cfbd;max-width:42ch;text-wrap:balance;margin-inline:auto}
 .wmsg img{width:clamp(110px,16vw,160px);aspect-ratio:1;object-fit:cover;object-position:50% 15%;border-radius:50%;border:2px solid var(--wc,#c6a15b);box-shadow:0 0 0 6px rgba(0,0,0,.4),0 0 60px var(--wg,rgba(198,161,91,.4));animation:wRing 2.4s ease-in-out infinite}
 @keyframes wRing{0%,100%{box-shadow:0 0 0 6px rgba(0,0,0,.4),0 0 40px var(--wg)}50%{box-shadow:0 0 0 6px rgba(0,0,0,.4),0 0 80px var(--wg)}}
 .mechip{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:8px;border:1px solid currentColor;border-radius:999px;background:transparent;padding:3px 10px 3px 3px;font:600 13px 'Noto Sans',sans-serif;color:#a99f8c;cursor:pointer}
@@ -1119,7 +1120,7 @@ input[type=number]{width:84px}
 .dtmod{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .dtmod button{width:36px;height:36px;border:0;background:var(--pan2);color:var(--ink);font-size:18px;cursor:pointer}
 .dtmod b{min-width:44px;text-align:center;font-family:Cinzel,serif;color:var(--head)}
-.dtmode{width:100%;display:flex}.dtmode button{flex:1;padding-inline:2px;font-size:14px;min-width:0}
+.dtmode{width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;box-sizing:border-box}.dtmode button{display:flex;align-items:center;justify-content:center;margin:0;padding:0 2px;min-height:36px;line-height:1;font-size:14px;min-width:0;text-align:center;white-space:nowrap;border-radius:19px;transform:none}
 .dtmode.off{opacity:.45}
 .dtab{margin-top:12px}.dtab>div{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .dtq{border:1px solid var(--line);border-radius:999px;background:var(--pan2);color:var(--ink);padding:5px 10px;font-size:13px;font-weight:600;cursor:pointer}
