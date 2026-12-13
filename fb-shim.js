@@ -64,6 +64,7 @@
   '.gspark{position:fixed;left:50%;top:50%;z-index:272;pointer-events:none;font-family:Cinzel,serif;color:#f3d27a;text-shadow:0 0 12px rgba(243,210,122,.9);font-size:20px;animation:gSpark 1.4s cubic-bezier(.15,.7,.3,1) forwards}'+
   '@keyframes gSpark{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) rotate(var(--r)) scale(1);opacity:0}}'+
   '@media(prefers-reduced-motion:reduce){.gring,.gspark{display:none}.gkey.ok .gc{animation:none}}'+
+  '.gout.inwel{position:static;display:block;margin:14px auto 0;opacity:.7}.gout.inwel:hover{opacity:1}'+
   '.gout{position:fixed;left:12px;bottom:12px;z-index:205;border:1px solid rgba(243,230,198,.3);background:rgba(8,8,12,.6);color:#cfc6b4;border-radius:999px;padding:6px 14px;font:600 12px "Noto Sans",sans-serif;cursor:pointer}';
   document.head.appendChild(css);
   var LOCK='<svg class="gc" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="30" r="9"/><circle cx="17" cy="30" r="3"/><path d="M24 25L42 7M36 13l5 5M31 18l4 4"/></svg>';
@@ -82,7 +83,7 @@
   function shake(o,msg){o.querySelector('.ge').textContent=msg;o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake')}
   function signIn(){return auth.currentUser?Promise.resolve(auth.currentUser):auth.signInAnonymously().then(function(r){return r.user})}
   function enter(k){KEY=k;FB.key=k;LS('grim-chave',k);resolveReady();addOut()}
-  function addOut(){if(document.querySelector('.gout'))return;var o=document.createElement('button');o.type='button';o.className='gout';o.textContent='Trocar de mesa';o.title='Sair desta mesa e digitar outra chave';o.onclick=function(){LS('grim-chave',null);try{sessionStorage.clear()}catch(e){}location.reload()};document.body.appendChild(o)}
+  function addOut(){if(document.querySelector('.gout'))return;var o=document.createElement('button');o.type='button';o.className='gout';o.textContent='Trocar de mesa';o.title='Sair desta mesa e digitar outra chave';o.onclick=function(){LS('grim-chave',null);try{sessionStorage.clear()}catch(e){}location.reload()};var w=document.querySelector('.wel .winner');if(w){o.classList.add('inwel');w.appendChild(o)}else document.body.appendChild(o)}
   function askKey(){bg();var o=overlay(LOCK+'<h1>Grimório</h1><p>O livro só se abre para quem conhece a palavra.</p><form novalidate><input type="password" autocomplete="current-password" placeholder="Insira a chave da mesa" aria-label="Chave da mesa" maxlength="80"><button type="submit">Abrir o grimório</button></form><span class="ge" role="alert"></span>');
     o.querySelector('form').onsubmit=async function(ev){ev.preventDefault();var k=norm(o.querySelector('input').value);if(k.length<6){shake(o,'Este livro ainda não está aberto. Tem certeza que a palavra é essa?');return}
       try{await signIn();var s=await fs.doc('mesas/'+k+'/meta/info').get();

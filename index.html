@@ -5,7 +5,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="firebase-config.js"></script>
-<script src="fb-shim.js?v=75984ce5"></script>
+<script src="fb-shim.js?v=16739817"></script>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3CradialGradient id='g' cx='.35' cy='.3' r='.9'%3E%3Cstop offset='0' stop-color='%232a2238'/%3E%3Cstop offset='1' stop-color='%2308080c'/%3E%3C/radialGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M12 18c7-3 14-3 20 2c6-5 13-5 20-2v30c-7-3-14-3-20 2c-6-5-13-5-20-2z' fill='none' stroke='%23c6a15b' stroke-width='3' stroke-linejoin='round'/%3E%3Cpath d='M32 20v30' stroke='%23c6a15b' stroke-width='3'/%3E%3Cpath d='M32 6l2.2 5.3L40 12l-4.4 3.6L37 21l-5-3-5 3 1.4-5.4L24 12l5.8-.7z' fill='%23f3d27a'/%3E%3C/svg%3E">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,7 +47,16 @@ html[data-c=ela] nav a[href="#elandril"]{color:#2c5a8a}
 html[data-c=ilu] nav{background:rgba(14,16,28,.92);border-color:#3a3550}
 html[data-c=ilu] nav a{color:#9d97b5}
 html[data-c=ilu] nav a[href="#iluminuras"]{color:#e0bf74}
-@media(max-width:560px){nav{gap:2px;padding:8px 6px}nav a{padding:0 10px;font-size:14px;min-height:40px}.nsep{margin:6px 2px}}
+.nscroll{display:contents}
+@media(max-width:760px){
+nav{justify-content:flex-start;align-items:center;gap:0;padding:8px 8px 8px 0}
+.nscroll{display:flex;gap:4px;flex:1 1 auto;min-width:0;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0 10px;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 30px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 30px),transparent)}
+.nscroll::-webkit-scrollbar{display:none}
+nav a{flex:0 0 auto;padding:0 14px;font-size:15px;min-height:40px;white-space:nowrap;scroll-snap-align:center}
+.nsep{flex:0 0 1px;margin:8px 2px}
+nav .mechip{position:static!important;transform:none!important;flex:0 0 auto;margin-left:4px!important;padding:3px!important}
+nav .mechip span{display:none}
+}
 .nsep{width:1px;align-self:stretch;margin:6px 6px;background:currentColor;opacity:.35;color:#a99f8c}
 html[data-c=ela] .nsep{color:#5b6577}
 </style>
@@ -159,6 +168,12 @@ document.addEventListener('DOMContentLoaded',()=>{
 </script>
 
 <nav aria-label="Personagens"><a href="#solan">Solan</a><a href="#elandril">Elandril</a><span class="nsep" aria-hidden="true"></span><a href="#iluminuras">Iluminuras</a><a href="#combate">Combate</a><a href="#cronicas">Crônicas</a></nav>
+<script>
+(function(){const N=document.querySelector('nav');if(!N)return;const nv=document.createElement('div');nv.className='nscroll';[...N.childNodes].forEach(c=>nv.appendChild(c));N.prepend(nv);const mq=matchMedia('(max-width:760px)');
+function go(sm){if(!mq.matches)return;const a=nv.querySelector('a[aria-current=page]')||nv.querySelector('a[href="'+location.hash+'"]');if(!a)return;const L=a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2+20;nv.scrollTo({left:Math.max(0,L),behavior:sm?'smooth':'auto'})}
+addEventListener('hashchange',()=>setTimeout(()=>go(true),60));addEventListener('load',()=>setTimeout(()=>go(false),300));new MutationObserver(()=>go(true)).observe(nv,{subtree:true,attributes:true,attributeFilter:['aria-current']})})();
+</script>
+
 
 <style>
 header{position:relative;border-bottom:1px solid var(--line);z-index:3}
