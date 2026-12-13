@@ -1371,6 +1371,11 @@ dialog.castd::backdrop{background:rgba(5,6,12,.7)}
 .secnav{position:sticky;top:64px;z-index:4;background:var(--bg);border-bottom:1px solid var(--line)}
 .snin{max-width:1180px;margin:0 auto;padding:6px max(16px,4vw);display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
 .snin::-webkit-scrollbar{display:none}
+.tab.tabbed section[data-sec]:not(.on){display:none}
+.tab.tabbed section[data-sec]>.wrap>details.fold>summary{pointer-events:none;cursor:default}
+.tab.tabbed section[data-sec]>.wrap>details.fold>summary .chev{display:none}
+.tab.tabbed section[data-sec].on{min-height:calc(100vh - 140px)}
+
 .secnav a{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;color:var(--dim);text-decoration:none;font-size:14px;border:1px solid transparent;transition:color .2s,border-color .2s,background .2s}
 .secnav a .hico{width:16px;height:16px;margin:0}
 .secnav a:hover{color:var(--head)}
@@ -2100,8 +2105,23 @@ for(const k in C){
   root.querySelectorAll('.stats .stat').forEach((el,i)=>{el.dataset.st=['ca','ini','spd','cd','atk','pp','pb','dv'][i];el.tabIndex=0;const al=()=>el.classList.toggle('rt',el.getBoundingClientRect().left+300>Math.min(innerWidth,document.documentElement.clientWidth));el.addEventListener('mouseenter',al);el.addEventListener('focus',al);el.insertAdjacentHTML('beforeend','<span class="stp" role="tooltip"></span>')});
   sn.insertAdjacentHTML('beforeend','<div class="vitals" aria-live="polite"></div>');VIT=sn.querySelector('.vitals');
   root.querySelector('header').after(sn);
-  sn.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();const d=root.querySelector(`details[data-fold="${a.dataset.go}"]`);if(!d)return;if(!d.open){d.open=true;d.classList.add('opening');setTimeout(()=>d.classList.remove('opening'),400)}const sec=d.closest('section');(sec||d).scrollIntoView({behavior:RMQ.matches?'auto':'smooth',block:'start'})});
-  if('IntersectionObserver' in window){const io=new IntersectionObserver(es=>{es.forEach(en=>{if(en.isIntersecting){const id=en.target.querySelector('details.fold[data-fold]')?.dataset.fold;sn.querySelectorAll('[data-go]').forEach(x=>x.classList.toggle('cur',x.dataset.go===id))}})},{rootMargin:'-140px 0px -60% 0px'});secs.forEach(([id])=>{const s=root.querySelector(`details[data-fold="${id}"]`)?.closest('section');if(s)io.observe(s)})}}
+  root.classList.add('tabbed');
+  const SEC={};secs.forEach(([id])=>{const d=root.querySelector(`details[data-fold="${id}"]`);const sc=d&&d.closest('section');if(sc){sc.dataset.sec=id;SEC[id]={sc,d}}});
+  const order=secs.map(x=>x[0]).filter(id=>SEC[id]);
+  let curSec=null;
+  const showSec=(id,anim)=>{if(!SEC[id])id=order[0];const prev=curSec;curSec=id;S.sec=id;
+   sn.querySelectorAll('[data-go]').forEach(x=>{const on=x.dataset.go===id;x.classList.toggle('cur',on);x.setAttribute('aria-current',on?'true':'false')});
+   const dir=prev?Math.sign(order.indexOf(id)-order.indexOf(prev)):0;
+   for(const k2 in SEC){const on=k2===id;SEC[k2].sc.classList.toggle('on',on);if(on){SEC[k2].d.open=true;if(anim&&dir&&!RMQ.matches&&SEC[k2].sc.animate)SEC[k2].sc.animate([{opacity:0,transform:`translateX(${dir*40}px)`},{opacity:1,transform:'none'}],{duration:260,easing:'cubic-bezier(.2,.8,.3,1)'})}}
+   const cur=sn.querySelector('[data-go].cur');if(cur&&anim){const box=sn.querySelector('.snin');const l=cur.offsetLeft-box.clientWidth/2+cur.offsetWidth/2;box.scrollTo({left:Math.max(0,l),behavior:RMQ.matches?'auto':'smooth'})}
+   if(anim){const top=root.querySelector('header').getBoundingClientRect().bottom+scrollY-64;if(scrollY>top)scrollTo({top,behavior:'auto'})}};
+  (window.GRIMSEC=window.GRIMSEC||{})[k]=id=>{showSec(id,true);save()};
+  sn.addEventListener('click',e=>{const a=e.target.closest('[data-go]');if(!a)return;e.preventDefault();if(a.dataset.go===curSec)return;showSec(a.dataset.go,true);save()});
+  root.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.fold&&SEC[d.dataset.fold]&&d.dataset.fold===curSec&&!d.open)d.open=true},true);
+  {let sx=0,sy=0,ok=false;const scrollable=el=>{for(let n=el;n&&n!==root;n=n.parentElement){if(n.matches&&n.matches('input,textarea,select,.snin,dialog'))return true;if(n.scrollWidth>n.clientWidth+4){const o=getComputedStyle(n).overflowX;if(o==='auto'||o==='scroll')return true}}return false};
+   root.addEventListener('touchstart',e=>{const t=e.touches[0];ok=e.touches.length===1&&!!e.target.closest('section[data-sec]')&&!scrollable(e.target);sx=t.clientX;sy=t.clientY},{passive:true});
+   root.addEventListener('touchend',e=>{if(!ok)return;ok=false;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.8)return;const i2=order.indexOf(curSec)+(dx<0?1:-1);if(i2<0||i2>=order.length)return;showSec(order[i2],true);save()},{passive:true})}
+  showSec(S.sec||'jogo',false);}
  const condAct=b=>{if(b.dataset.rmconc){ch(()=>{S.tg.hex=false;S.tg.bless=false;S.conc=null});return true}if(b.dataset.rme){const id=b.dataset.rme;ch(()=>{if(id==='vig'){S.temp=0;S.vig=false}else S.tg[id]=false});return true}if(b.dataset.rmc){const id=b.dataset.rmc;ch(()=>{S.cond=S.cond.filter(x=>x!==id)});return true}if(b.dataset.rmx){const v=b.dataset.rmx;ch(()=>{S.exh=v==='all'?0:Math.max(0,S.exh-1)});return true}return false};
  const norm=A=>{const u=A.filter(Boolean).length;return A.map((_,i)=>i>=A.length-u)};
  S.slots=S.slots.map(norm);S.hd=norm(S.hd);
