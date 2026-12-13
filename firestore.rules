@@ -1,11 +1,15 @@
 rules_version = '2';
-// Regras do Grimório: cada mesa vive em /mesas/{chave}.
-// Quem não sabe a chave não consegue achar nem ler nada (listar /mesas é proibido).
-// Cole em: Console do Firebase → Firestore Database → Regras → Publicar.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /mesas/{chave}/{doc=**} {
-      allow read, write: if request.auth != null && chave.size() >= 6;
+    // A ficha da mesa (meta/info) só pode ser lida; só o dono cria, pelo console do Firebase.
+    match /mesas/{chave}/meta/{d} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+    // O resto da mesa só existe se a mesa foi criada pelo dono.
+    match /mesas/{chave}/{col}/{rest=**} {
+      allow read, write: if request.auth != null && col != 'meta'
+        && exists(/databases/$(database)/documents/mesas/$(chave)/meta/info);
     }
   }
 }
