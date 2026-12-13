@@ -1,0 +1,26 @@
+rules_version = '2';
+// Regras do banco do Grimório.
+// 1) Troque os e-mails da lista "mesa" pelos e-mails Google de quem joga (inclua o mestre).
+// 2) Cole este arquivo inteiro em: Console do Firebase → Firestore Database → Regras → Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function mesa() {
+      return request.auth != null
+        && request.auth.token.email.lower() in [
+          'mestre@gmail.com',
+          'jogador1@gmail.com',
+          'jogador2@gmail.com'
+        ];
+    }
+    // Coisas de cada pessoa (anotações, ficha pessoal): só o dono lê e escreve.
+    match /data/users/{uid}/{doc=**} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+    }
+    // Coisas da mesa: só quem está na lista.
+    match /combat/{doc=**} { allow read, write: if mesa(); }
+    match /rolls/{id}      { allow read, write: if mesa(); }
+    match /chars/{id}      { allow read, write: if mesa(); }
+    match /cron/{id}       { allow read, write: if mesa(); }
+    match /show/{id}       { allow read, write: if mesa(); }
+  }
+}
