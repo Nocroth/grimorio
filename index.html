@@ -995,6 +995,45 @@ html[data-c=cro] .mechip{color:#7a6a52}
 @media(max-width:640px){.crdh{grid-template-columns:1fr}}
 .crdi{background:linear-gradient(135deg,#e7dbc2,#d9c8a6);min-height:200px;display:flex;align-items:center;justify-content:center}
 .crdi img{width:100%;height:100%;object-fit:cover;max-height:420px}
+.crnf{position:absolute;right:10px;bottom:10px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:rgba(20,15,10,.72);color:#f3e6c6;font:700 12px 'Noto Sans',sans-serif}
+.crnf svg{width:14px;height:14px}
+.crimg2{position:relative}
+.crdi img{cursor:zoom-in}
+.cralb{padding:14px 20px 4px;border-top:1px solid rgba(138,90,43,.2)}
+.cralh{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.cralh b{font-family:Cinzel,serif;font-size:16px;color:#5a3a1c}
+.cralh small{color:#7a6a52;font-size:13px}
+.cralh .btn{margin-left:auto;min-height:36px;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;padding:0 14px}
+.cralg{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.cralg button{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;border:1px solid rgba(138,90,43,.35);padding:0;background:#e7dbc2;cursor:zoom-in;transition:transform .2s,box-shadow .2s;animation:fIn .35s ease both}
+.cralg button:hover{transform:translateY(-2px);box-shadow:0 8px 18px rgba(60,40,20,.25)}
+.cralg img{width:100%;height:100%;object-fit:cover;display:block}
+.cralg .cv{position:absolute;left:6px;top:6px;font:800 9px 'Noto Sans',sans-serif;text-transform:uppercase;letter-spacing:.06em;background:rgba(248,242,228,.92);color:#8a5a2b;border-radius:999px;padding:2px 6px}
+.cralg .up{display:flex;align-items:center;justify-content:center;font-size:12px;color:#7a6a52;cursor:default;background:repeating-linear-gradient(45deg,#efe6d2 0 8px,#e7dbc2 8px 16px)}
+.cralempty{color:#7a6a52;font-size:14px;margin:0 0 8px}
+.crlbd{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:rgba(8,6,4,.985);color:#f3e6c6}
+.crlbd::backdrop{background:rgba(8,6,4,.6);backdrop-filter:blur(6px)}
+.crlbd[open]{display:grid;grid-template-rows:auto 1fr auto;animation:lbIn .25s ease}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
+.crlbt{display:flex;align-items:center;gap:10px;padding:12px 16px}
+.crlbt b{font-family:Cinzel,serif;font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crlbt small{color:#bfb39c;font-size:13px}
+.crlbt button,.crlbf button{min-height:40px;border-radius:999px;border:1px solid rgba(243,230,198,.35);background:rgba(255,255,255,.06);color:#f3e6c6;padding:0 14px;font:600 13px 'Noto Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.crlbt button.x{width:40px;padding:0;justify-content:center;font-size:20px}
+.crlbs{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;touch-action:pan-y;min-height:0}
+.crlbs img{max-width:calc(100vw - 32px);max-height:100%;object-fit:contain;border-radius:6px;box-shadow:0 20px 60px rgba(0,0,0,.6);user-select:none;-webkit-user-drag:none}
+.crlbs .nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:1px solid rgba(243,230,198,.35);background:rgba(0,0,0,.45);color:#f3e6c6;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.crlbs .nav.p{left:14px}.crlbs .nav.n{right:14px}
+.crlbs .nav[hidden]{display:none}
+.crlbf{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center;padding:12px 16px 18px}
+.crlbf p{margin:0;font:italic 17px 'IM Fell English',Georgia,serif;color:#e7dcc4;text-align:center;flex-basis:100%}
+.crlbf input{flex:1;min-width:200px;max-width:520px;min-height:40px;border-radius:10px;border:1px solid rgba(243,230,198,.3);background:rgba(255,255,255,.06);color:#f3e6c6;padding:0 12px;font:14px 'Noto Sans',sans-serif}
+.crlbf .show{border-color:#d9773f;color:#f0b48a}
+.crlbf .danger.armed{background:#8a2f17;border-color:#8a2f17;color:#fff}
+.crlbdots{display:flex;gap:6px;justify-content:center;flex-basis:100%}
+.crlbdots i{width:7px;height:7px;border-radius:50%;background:rgba(243,230,198,.3)}.crlbdots i.on{background:#f3e6c6}
+@media(max-width:640px){.crlbs .nav{display:none}.cralb{padding:12px 14px 4px}}
+
 .crdi svg{width:60px;color:#b39a70}
 .crdb{padding:20px 22px;display:grid;gap:10px;align-content:start}
 .crdb h3{font-family:Cinzel,serif;font-size:28px;margin:0;color:#2b2013}
@@ -2729,7 +2768,7 @@ const sync=$('cr-sync');
 const W={q:{},chain(k,fn){const p=(this.q[k]||Promise.resolve()).then(fn,fn);this.q[k]=p.catch(()=>{});return p}};
 const fail=e=>{sync.textContent=`Não deu para salvar na mesa (${(e&&e.code)||'erro'}). Ficou só neste aparelho.`};
 function setE(id,o){E[id]=o;if(mode==='db')W.chain('e'+id,()=>db.doc('cron/'+id).set(o)).catch(fail);saveL();draw()}
-function delE(id){delete E[id];if(mode==='db')W.chain('e'+id,()=>db.doc('cron/'+id).delete()).catch(fail);saveL();draw()}
+function delE(id){fotosPurge(id);delete E[id];if(mode==='db')W.chain('e'+id,()=>db.doc('cron/'+id).delete()).catch(fail);saveL();draw()}
 let ntm={};
 function setNote(id,t){NOTES[id]=t;try{localStorage.setItem(NK,JSON.stringify(NOTES))}catch(e){}if(mode==='db'&&MY!=='local'){clearTimeout(ntm[id]);ntm[id]=setTimeout(()=>W.chain('n'+id,()=>db.doc('data/users/'+MY+'/cron-'+id).set({text:t,at:Date.now()})).catch(()=>{}),600)}draw()}
 async function getNote(id){if(mode==='db'&&MY!=='local'){try{const s=await db.doc('data/users/'+MY+'/cron-'+id).get();if(s.exists){const t=s.data().text||'';NOTES[id]=t;return t}}catch(e){}}return NOTES[id]||''}
@@ -2738,7 +2777,7 @@ function vis(){return Object.entries(E).map(([id,e])=>Object.assign({id},e)).fil
 function draw(){const all=vis(),cnt=t=>all.filter(e=>t==='todos'||e.type===t).length;
  $('cr-tabs').innerHTML=[['todos','Tudo'],['npc','NPCs'],['local','Locais'],['item','Itens'],['nota','Notas']].map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${flt===k}">${k!=='todos'?ico(k).replace('<svg ','<svg width="15" height="15" '):''}${n} <small>${cnt(k)}</small></button>`).join('');
  const ql=QQ.toLowerCase();const L=all.filter(e=>(flt==='todos'||e.type===flt)&&(!ql||(e.n+' '+(e.d||'')).toLowerCase().includes(ql)));
- $('cr-grid').innerHTML=L.map((e,i)=>{const im=safeImg(e.img);return `<button type="button" class="crc" data-id="${esc(e.id)}" style="animation-delay:${Math.min(i,12)*40}ms"><span class="crimg2">${im?`<img src="${im}" alt="" loading="lazy">`:ico(e.type)}</span><span class="crtype">${esc(TYP[e.type]||'Nota')}${e.hidden?' · oculto':''}</span>${NOTES[e.id]?`<span class="crnote" title="Você tem anotações aqui">${ico('nota')}</span>`:''}<span class="crb"><b>${esc(e.n)}</b><p>${esc(e.d||'')}</p></span></button>`}).join('')||`<div class="crempty"><b>${all.length?'Nada encontrado':'As páginas ainda estão em branco'}</b>${all.length?'Tente outra busca ou outro filtro.':'Toque em Nova entrada para registrar o primeiro NPC ou lugar.'}</div>`;
+ $('cr-grid').innerHTML=L.map((e,i)=>{const im=safeImg(e.img);return `<button type="button" class="crc" data-id="${esc(e.id)}" style="animation-delay:${Math.min(i,12)*40}ms"><span class="crimg2">${im?`<img src="${im}" alt="" loading="lazy">`:ico(e.type)}${e.nf?`<span class="crnf" title="${e.nf} imagens no álbum"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>${e.nf}</span>`:''}</span><span class="crtype">${esc(TYP[e.type]||'Nota')}${e.hidden?' · oculto':''}</span>${NOTES[e.id]?`<span class="crnote" title="Você tem anotações aqui">${ico('nota')}</span>`:''}<span class="crb"><b>${esc(e.n)}</b><p>${esc(e.d||'')}</p></span></button>`}).join('')||`<div class="crempty"><b>${all.length?'Nada encontrado':'As páginas ainda estão em branco'}</b>${all.length?'Tente outra busca ou outro filtro.':'Toque em Nova entrada para registrar o primeiro NPC ou lugar.'}</div>`;
  $('cr-show').hidden=!isGM();}
 $('cr-tabs').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){flt=b.dataset.f;draw()}});
 $('cr-q').addEventListener('input',e=>{QQ=e.target.value;draw()});
@@ -2748,13 +2787,54 @@ $('cr-show').addEventListener('click',()=>openShowNew());
 /* ---------- diálogo ---------- */
 const D=document.createElement('dialog');D.className='crdlg';document.body.appendChild(D);let dGen=0;
 function dOpen(html){dGen++;D.innerHTML=html;D.classList.remove('closing');try{if(!D.open)D.showModal()}catch(e){D.setAttribute('open','')}}
-function dClose(){if(!D.open)return;const g=dGen;D.classList.add('closing');setTimeout(()=>{if(g!==dGen)return;D.classList.remove('closing');try{D.close()}catch(e){D.removeAttribute('open')}},220)}
+function dClose(){fotosStop();if(!D.open)return;const g=dGen;D.classList.add('closing');setTimeout(()=>{if(g!==dGen)return;D.classList.remove('closing');try{D.close()}catch(e){D.removeAttribute('open')}},220)}
 D.addEventListener('click',e=>{if(e.target===D)dClose()});D.addEventListener('cancel',e=>{e.preventDefault();dClose()});
 const canEdit=e=>isGM()||(e.by&&e.by===MY);
+
+/* ---------- álbum ---------- */
+const FK='grim-cro-fotos';let FL={};try{FL=JSON.parse(localStorage.getItem(FK)||'{}')}catch(e){}
+const saveFL=()=>{try{localStorage.setItem(FK,JSON.stringify(FL))}catch(e){}};
+const fcol=id=>db.doc('cron/'+id).collection('fotos');
+let FCB=null,FUN=null;
+function fotosWatch(id,cb){if(FUN){try{FUN()}catch(e){}FUN=null}FCB=cb;
+ if(mode==='db'){FUN=fcol(id).onSnapshot(q=>{const L=q.docs.map(d=>Object.assign({pid:d.id},d.data())).sort((a,b)=>(a.t||0)-(b.t||0));cb(L,!(q.metadata&&q.metadata.fromCache))},()=>cb([],false));return}
+ cb((FL[id]||[]).slice(),true)}
+function fotosStop(){if(FUN){try{FUN()}catch(e){}FUN=null}FCB=null}
+function fotoAdd(id,o){const pid=rid();if(mode==='db')return W.chain('f'+pid,()=>fcol(id).doc(pid).set(o));(FL[id]=FL[id]||[]).push(Object.assign({pid},o));saveFL();FCB&&FCB(FL[id].slice(),true);return Promise.resolve()}
+function fotoDel(id,pid){if(mode==='db')return W.chain('f'+pid,()=>fcol(id).doc(pid).delete()).catch(fail);FL[id]=(FL[id]||[]).filter(f=>f.pid!==pid);saveFL();FCB&&FCB(FL[id].slice(),true)}
+function fotoCap(id,pid,cap){if(mode==='db')return W.chain('f'+pid,()=>fcol(id).doc(pid).update({cap})).catch(fail);const f=(FL[id]||[]).find(x=>x.pid===pid);if(f){f.cap=cap;saveFL()}}
+async function fotosPurge(id){if(mode==='db'){try{const q=await fcol(id).get();q.docs.forEach(d=>fcol(id).doc(d.id).delete().catch(()=>{}))}catch(e){}}else{delete FL[id];saveFL()}}
+const canDelF=f=>isGM()||(f.by&&f.by===MY);
+const LB=document.createElement('dialog');LB.className='crlbd';LB.setAttribute('aria-label','Álbum');document.body.appendChild(LB);
+let LBL=[],LBI=0,LBE=null;
+function lbOpen(eid,list,i){LBE=eid;LBL=list;LBI=i;lbDraw(0);try{if(!LB.open)LB.showModal()}catch(e){LB.setAttribute('open','')}}
+function lbClose(){try{LB.close()}catch(e){LB.removeAttribute('open')}}
+function lbDraw(dir){const f=LBL[LBI];if(!f){lbClose();return}const e=E[LBE]||{};const ed=f.pid&&canDelF(f);
+ LB.innerHTML=`<div class="crlbt"><b>${esc(e.n||'')}</b><small>${LBI+1} de ${LBL.length}</small><button type="button" class="x" data-l="close" aria-label="Fechar">×</button></div>
+ <div class="crlbs"><button type="button" class="nav p" data-l="prev" aria-label="Anterior" ${LBI>0?'':'hidden'}>‹</button><img src="${safeImg(f.img)}" alt="${esc(f.cap||e.n||'')}"><button type="button" class="nav n" data-l="next" aria-label="Próxima" ${LBI<LBL.length-1?'':'hidden'}>›</button></div>
+ <div class="crlbf">${ed?`<input type="text" class="lbcap" maxlength="140" placeholder="Escreva uma legenda (opcional)" value="${esc(f.cap||'')}">`:(f.cap?`<p>${esc(f.cap)}</p>`:'')}${LBL.length>1?`<div class="crlbdots">${LBL.map((_,j)=>`<i class="${j===LBI?'on':''}"></i>`).join('')}</div>`:''}${isGM()?`<button type="button" class="show" data-l="show">Mostrar a todos</button>`:''}${ed?`<button type="button" class="danger" data-l="del">Excluir imagem</button>`:''}${f.byn&&f.pid?`<small style="color:#bfb39c;flex-basis:100%;text-align:center">Enviada por ${esc(f.byn)}</small>`:''}</div>`;
+ const im=LB.querySelector('.crlbs img');if(dir&&im.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)im.animate([{opacity:0,transform:`translateX(${dir*60}px) scale(.98)`},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.8,.3,1)'});
+ const ci=LB.querySelector('.lbcap');if(ci){let tm=null;ci.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{f.cap=ci.value.trim();fotoCap(LBE,f.pid,f.cap)},700)})}}
+const lbGo=d=>{const j=LBI+d;if(j<0||j>=LBL.length)return;LBI=j;lbDraw(d)};
+LB.addEventListener('click',ev=>{const b=ev.target.closest('[data-l]');if(!b){if(ev.target===LB||ev.target.classList.contains('crlbs'))lbClose();return}const a=b.dataset.l;const f=LBL[LBI];
+ if(a==='close')lbClose();else if(a==='prev')lbGo(-1);else if(a==='next')lbGo(1);
+ else if(a==='show'){const e=E[LBE]||{};showSet({id:rid(),img:safeImg(f.img),n:e.n||'',d:(f.cap||'').slice(0,300),t:Date.now(),byn:MYN});lbClose();dClose()}
+ else if(a==='del'){if(b.classList.contains('armed')){fotoDel(LBE,f.pid);LBL.splice(LBI,1);LBI=Math.min(LBI,LBL.length-1);if(!LBL.length)lbClose();else lbDraw(0)}else{b.classList.add('armed');b.textContent='Confirmar exclusão?';setTimeout(()=>{b.classList.remove('armed');b.textContent='Excluir imagem'},4000)}}});
+LB.addEventListener('keydown',ev=>{if(ev.target.matches('input'))return;if(ev.key==='ArrowLeft')lbGo(-1);if(ev.key==='ArrowRight')lbGo(1)});
+{let sx=0,sy=0;LB.addEventListener('touchstart',e=>{if(e.target.closest('input'))return;sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});LB.addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)lbGo(dx<0?1:-1)},{passive:true})}
 async function openEntry(id){const e=E[id];if(!e)return;const im=safeImg(e.img);
  dOpen(`<div class="crdh"><div class="crdi">${im?`<img src="${im}" alt="">`:ico(e.type)}</div><div class="crdb"><span class="crtype">${esc(TYP[e.type]||'Nota')}${e.hidden?' · só o mestre vê':''}</span><h3>${esc(e.n)}</h3>${e.d?`<p class="crtx">${esc(e.d)}</p>`:'<p class="crtx" style="color:#7a6a52">Sem descrição.</p>'}<span class="crby">Registrado por ${esc(e.byn||'alguém')}</span></div></div>
+ <div class="cralb"><div class="cralh"><b>Álbum</b><small class="cralc"></small><label class="btn">+ Adicionar imagens<input type="file" accept="image/*" multiple class="craf" hidden></label></div><div class="cralg"></div></div>
  <div class="crmine"><label for="cr-mynote">Suas anotações <small>só você vê · salva sozinho</small></label><textarea id="cr-mynote" placeholder="O que você acha disso? Pistas, suspeitas, promessas…"></textarea></div>
  <div class="crfoot">${isGM()?`<button type="button" class="btn show" data-a="show"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Mostrar a todos</button>`:''}${canEdit(e)?`<button type="button" class="btn danger" data-a="del">Excluir</button><button type="button" class="btn" data-a="edit">Editar</button>`:''}<button type="button" class="btn gold" data-a="close">Fechar</button></div>`);
+ {let FOT=[];const g=D.querySelector('.cralg'),lc=D.querySelector('.cralc');let up=0;
+  const full=()=>(im?[{img:im,cap:'Capa'}]:[]).concat(FOT);
+  const paint=()=>{g.innerHTML=(im?`<button type="button" data-fi="0"><img src="${im}" alt=""><span class="cv">Capa</span></button>`:'')+FOT.map((f,j)=>`<button type="button" data-fi="${j+(im?1:0)}" style="animation-delay:${Math.min(j,10)*30}ms"><img src="${safeImg(f.img)}" alt="${esc(f.cap||'')}" loading="lazy"></button>`).join('')+(up?Array(up).fill('<button type="button" class="up" disabled>Enviando…</button>').join(''):'');
+   lc.textContent=FOT.length?FOT.length+(FOT.length>1?' imagens':' imagem'):'';if(!FOT.length&&!im&&!up)g.innerHTML='<p class="cralempty">Ainda sem imagens. Junte aqui outras vistas, mapas ou retratos.</p>'};
+  fotosWatch(id,(L,fresh)=>{FOT=L;paint();const e2=E[id];if(fresh&&e2&&(e2.nf||0)!==L.length)setE(id,Object.assign({},e2,{nf:L.length}))});
+  g.addEventListener('click',ev=>{const b=ev.target.closest('[data-fi]');if(b)lbOpen(id,full(),+b.dataset.fi)});
+  const ci=D.querySelector('.crdi img');if(ci)ci.addEventListener('click',()=>lbOpen(id,full(),0));
+  D.querySelector('.craf').addEventListener('change',async ev=>{const fs=[...(ev.target.files||[])].slice(0,12);ev.target.value='';up+=fs.length;paint();for(const fl of fs){try{const u=await resize(fl,1280,180000);await fotoAdd(id,{img:u,cap:'',by:MY,byn:MYN,t:Date.now()})}catch(err){fail(err)}up--;paint()}});}
  const ta=D.querySelector('#cr-mynote');ta.value=NOTES[id]||'';getNote(id).then(t=>{if(document.activeElement!==ta)ta.value=t});ta.addEventListener('input',()=>setNote(id,ta.value));
  D.onclick=ev=>{if(ev.target===D){dClose();return}const b=ev.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
   if(a==='close')dClose();else if(a==='edit')openEdit(id);else if(a==='show'){showSet({id:rid(),img:safeImg(e.img),n:e.n,d:(e.d||'').slice(0,300),t:Date.now(),byn:MYN});dClose()}
