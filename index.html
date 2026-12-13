@@ -126,7 +126,7 @@ html.ro-view .secnav{top:106px}
 (()=>{
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
 const SS=(k,v)=>{try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
-window.GRIM_ME=LS('grim-me')||null;
+window.GRIM_ME=LS('grim-me')||null;if(window.GRIM_ME==='gm'&&window.GRIM_FB&&window.GRIM_FB.ok&&!LS('grim-gm-'+(LS('grim-chave')||''))){window.GRIM_ME=null;SS('grim-welcomed','')}
 const W=document.getElementById('wel'),MSG=document.getElementById('wmsg');
 const INFO={sol:{t:'Bem-vindo de volta, Solan.',s:'O Palimpsesto guardou a página onde você parou.',img:'solan.webp',c:'#e7c98a',g:'rgba(198,161,91,.45)',h:'#solan'},ela:{t:'Bem-vinda, Elandril.',s:'Seus livros a aguardam.',img:'elandril.webp',c:'#a9c8e4',g:'rgba(127,168,214,.45)',h:'#elandril'},gm:{t:'Bem-vindo, Mestre.',s:'A mesa está posta. Os dados esperam o seu sinal.',img:null,c:'#f0a070',g:'rgba(217,119,63,.45)',h:'#combate'},'':{t:'Fique à vontade.',s:'Tudo aqui é só para ler.',img:null,c:'#f3e6c6',g:'rgba(243,230,198,.3)',h:''}};
 const st=document.getElementById('wstars');
@@ -135,7 +135,7 @@ const GL='ΔΨΩאבג✶ᚠᚱᛟ§¶';for(let i=0;i<14;i++){const e=document.c
 function open(){W.hidden=false;W.classList.remove('out','greet');MSG.innerHTML='';W.querySelectorAll('.wcard').forEach(c=>{c.classList.toggle('last',c.dataset.who===window.GRIM_ME);const o=c.querySelector('.wlast');if(o)o.remove();if(c.dataset.who===window.GRIM_ME)c.insertAdjacentHTML('afterbegin','<span class="wlast">Última vez</span>')});document.documentElement.style.overflow='hidden';setTimeout(()=>{const f=W.querySelector('.wcard.last')||W.querySelector('.wcard');f&&f.focus({preventScroll:true})},900)}
 let done=null;
 function close(){W.classList.add('out');document.documentElement.style.overflow='';setTimeout(()=>{W.hidden=true},700)}
-function choose(who){const FB=window.GRIM_FB;if(who==='gm'&&FB&&FB.ok&&FB.cfg.gmEmail){const em=((FB.user&&FB.user.email)||'').toLowerCase();if(em!==String(FB.cfg.gmEmail).toLowerCase()){const c=W.querySelector('.wcard.gm');c.querySelector('.wn span').textContent='Só '+FB.cfg.gmEmail+' entra como Mestre';c.classList.add('deny');setTimeout(()=>c.classList.remove('deny'),600);return}}const I=INFO[who];const changed=(window.GRIM_ME||'')!==who;
+function choose(who){const FB=window.GRIM_FB;if(who==='gm'&&FB&&FB.ok&&!FB.gmOK&&!LS('grim-gm-'+(FB.key||''))){FB.checkGM().then(okk=>{if(okk)choose('gm')});return}const I=INFO[who];const changed=(window.GRIM_ME||'')!==who;
  MSG.style.setProperty('--wc',I.c);MSG.style.setProperty('--wg',I.g);
  MSG.innerHTML=(I.img?`<img src="${I.img}" alt="">`:'')+`<b>${I.t}</b><span>${I.s}</span>`;
  W.classList.add('greet');SS('grim-welcomed','1');
@@ -2654,7 +2654,7 @@ const _render=render;render=function(){_render();dockDraw()};
 const _rf=renderFeed;renderFeed=function(fresh){_rf(fresh);const A=ALLR();dockDraw(fresh&&A[0]&&!dockDraw.seen?.has(A[0].id));dockDraw.seen=new Set(A.map(r=>r.id))};
 gotF0=true;prevOn=ST.on;firstS=false;render();renderFeed();
 sync.textContent='Neste aparelho (conectando…)';sync.className='cbsync local';
-(async()=>{const ctx=await window.GRIM_CTX;if(!ctx){sync.textContent='Só neste aparelho: entre com a sua conta Google para jogar com a mesa';return}
+(async()=>{const ctx=await window.GRIM_CTX;if(!ctx){sync.textContent='Só neste aparelho: abra pela chave da mesa para jogar com a mesa';return}
  firstS=true;prevOn=null;store.mode='db';store.db=ctx.db;MYID=ctx.id;const db=ctx.db;let gotS=false,gotF=false,gotR=false;
  const tm=setTimeout(()=>{if(!(gotS&&gotF&&gotR)){sync.textContent='A mesa está demorando para responder';sync.className='cbsync local'}},10000);
  const ok=()=>{if(gotS&&gotF&&gotR){clearTimeout(tm);if(!ro){sync.textContent='Ao vivo com a mesa';sync.className='cbsync live'}}};
@@ -2762,7 +2762,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&SO){closeOverlay();
 window.addEventListener('storage',e=>{if(mode==='local'&&e.key==='grim-show'){try{SHOW=JSON.parse(e.newValue||'null')}catch(er){}onShow()}});
 try{SHOW=JSON.parse(localStorage.getItem('grim-show')||'null')}catch(e){}
 draw();sync.textContent='Só neste aparelho por enquanto.';
-(async()=>{const ctx=await window.GRIM_CTX;if(!ctx){sync.textContent='Só neste aparelho: entre com a sua conta Google para dividir as crônicas com a mesa.';return}
+(async()=>{const ctx=await window.GRIM_CTX;if(!ctx){sync.textContent='Só neste aparelho: abra pela chave da mesa para dividir as crônicas com a mesa.';return}
  db=ctx.db;MY=ctx.id;mode='db';E={};draw();sync.textContent='Conectando à mesa…';
  const tm=setTimeout(()=>{sync.textContent='A mesa está demorando para responder.'},10000);
  db.collection('cron').onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=Object.assign({},d.data()));E=o;if(!s.metadata.fromCache){clearTimeout(tm);sync.textContent='Dividido com a mesa: todos veem as entradas. Suas anotações são só suas.'}draw()},()=>{clearTimeout(tm);sync.textContent='Sem conexão com a mesa.'});

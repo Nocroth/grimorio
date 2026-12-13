@@ -2,30 +2,17 @@
 
 A mesa de RPG de Solan e Elandril: fichas interativas, combate ao vivo, crônicas e iluminuras.
 
-Site: **https://nocroth.github.io/grimorio/** (depois de ligar o GitHub Pages, passo 6).
+**Site:** https://nocroth.github.io/grimorio/
 
-## Como ligar o login com Google (uma vez só, uns 10 minutos)
+## Como entrar
 
-1. **Criar o projeto**: entre em https://console.firebase.google.com com a sua conta Google →
-   **Criar um projeto** → nome `grimorio` → pode desligar o Google Analytics → **Criar**.
-2. **Registrar o site**: na página do projeto, clique no ícone **`</>` (Web)** → apelido `grimorio` →
-   **não** marque Firebase Hosting → **Registrar app**. Vai aparecer um bloco `firebaseConfig`.
-   Copie esses valores (ou mande para o Claude colocar no `firebase-config.js`).
-3. **Ligar o login do Google**: menu **Criação → Authentication → Vamos começar →
-   Método de login → Google → Ativar** → escolha o e-mail de suporte → **Salvar**.
-   Depois, em **Authentication → Configurações → Domínios autorizados → Adicionar domínio**:
-   `nocroth.github.io`.
-4. **Criar o banco**: menu **Criação → Firestore Database → Criar banco de dados** →
-   local `southamerica-east1 (São Paulo)` → **Iniciar no modo de produção** → **Criar**.
-5. **Regras de segurança**: na aba **Regras** do Firestore, apague tudo, cole o conteúdo de
-   `firestore.rules` (com os e-mails da mesa no lugar dos exemplos) e clique em **Publicar**.
-6. **Publicar o site**: aqui no GitHub, **Settings → Pages → Build and deployment →
-   Source: Deploy from a branch → Branch: `main` / `(root)` → Save**. Em um ou dois minutos o
-   site aparece no endereço acima.
+1. Abra o site e digite a **chave da mesa** (o mestre passa para os jogadores).
+   - Na primeira vez, uma chave nova funda uma mesa e pede a **chave do mestre**, que libera o papel de Mestre.
+2. Escolha quem você é: Solan, Elandril ou Mestre (o Mestre pede a chave do mestre).
 
-Tudo isso cabe no plano gratuito (Spark) do Firebase, sem cartão.
+Tudo roda no plano gratuito do Firebase (Spark) e do GitHub Pages.
 
-## Sem a configuração
+## Para o dono
 
-Se o `firebase-config.js` ainda estiver com `COLE_AQUI`, o site funciona só no aparelho de cada
-um (salvo no navegador), sem login e sem mesa compartilhada.
+- Regras do banco: `firestore.rules` (já aplicadas no Console do Firebase → Firestore → Regras).
+- O botão **Trocar de mesa**, no canto inferior esquerdo, esquece a chave neste aparelho.
