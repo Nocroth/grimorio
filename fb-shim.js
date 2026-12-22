@@ -9,6 +9,8 @@
   firebase.initializeApp(CFG);
   var auth=firebase.auth(),fs=firebase.firestore();
   try{fs.settings({ignoreUndefinedProperties:true,merge:true})}catch(e){}
+  var SSg=function(k){try{return sessionStorage.getItem(k)}catch(e){return null}},SSs=function(k,v){try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
+  (function(){var sw=SSg('grim-switch');SSs('grim-switch',null);if(!sw){SSs('grim-welcomed',null);SSs('grim-gm-ok',null)}try{Object.keys(localStorage).forEach(function(k){if(/^grim-gm-/.test(k))localStorage.removeItem(k)})}catch(e){}})();
   var LS=function(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}};
   var SS=function(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(e){return null}};
   var KEY=null,resolveReady,ready=new Promise(function(r){resolveReady=r});
@@ -82,16 +84,16 @@
   function close(o){o.classList.add('out');setTimeout(function(){o.remove()},600)}
   function shake(o,msg){o.querySelector('.ge').textContent=msg;o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake')}
   function signIn(){return auth.currentUser?Promise.resolve(auth.currentUser):auth.signInAnonymously().then(function(r){return r.user})}
-  function enter(k){KEY=k;FB.key=k;LS('grim-chave',k);resolveReady();addOut()}
+  function enter(k){KEY=k;FB.key=k;void 0;resolveReady();addOut()}
   function addOut(){if(document.querySelector('.gout'))return;var o=document.createElement('button');o.type='button';o.className='gout';o.textContent='Trocar de mesa';o.title='Sair desta mesa e digitar outra chave';o.onclick=function(){LS('grim-chave',null);try{sessionStorage.clear()}catch(e){}location.reload()};var w=document.querySelector('.wel .winner');if(w){o.classList.add('inwel');w.appendChild(o)}else document.body.appendChild(o)}
   function askKey(){bg();var o=overlay(LOCK+'<h1>Grimório</h1><p>O livro só se abre para quem conhece a palavra.</p><form novalidate><input type="password" autocomplete="current-password" placeholder="Insira a chave da mesa" aria-label="Chave da mesa" maxlength="80"><button type="submit">Abrir o grimório</button></form><span class="ge" role="alert"></span>');
     o.querySelector('form').onsubmit=async function(ev){ev.preventDefault();var k=norm(o.querySelector('input').value);if(k.length<6){shake(o,'Este livro ainda não está aberto. Tem certeza que a palavra é essa?');return}
       try{await signIn();var s=await fs.doc('mesas/'+k+'/meta/info').get();
         if(s.exists){unlock(o,'A palavra é verdadeira','O grimório se abre para você.',function(){enter(k)})}else{shake(o,'Este livro ainda não está aberto. Tem certeza que a palavra é essa?')}}catch(e){shake(o,'Não consegui falar com o banco ('+((e&&e.code)||'erro')+').')}}}
-  FB.checkGM=function(){if(LS('grim-gm-'+KEY)){FB.gmOK=true;return Promise.resolve(true)}
+  FB.checkGM=function(){if(SSg('grim-gm-ok')){FB.gmOK=true;return Promise.resolve(true)}
     return new Promise(function(res){var o=overlay(LOCK+'<h1>Mestre?</h1><p>Prove que é você quem conduz a mesa.</p><form novalidate><input type="password" autocomplete="off" placeholder="Chave do mestre" aria-label="Chave do mestre" maxlength="80"><button type="submit">Entrar como Mestre</button><button type="button" class="sec">Cancelar</button></form><span class="ge" role="alert"></span>');o.style.zIndex=270;
       o.querySelector('.sec').onclick=function(){close(o);res(false)};
-      o.querySelector('form').onsubmit=async function(ev){ev.preventDefault();var g=String(o.querySelector('input').value||'').trim();try{var s=await fs.doc('mesas/'+KEY+'/meta/info').get();var h=s.exists&&s.data().gm;if(h&&h===await sha(KEY+'|'+g)){LS('grim-gm-'+KEY,'1');FB.gmOK=true;unlock(o,'Salve, Mestre','A mesa é sua.',function(){res(true)})}else shake(o,'Chave errada.')}catch(e){shake(o,'Não consegui conferir ('+((e&&e.code)||'erro')+').')}}})};
-  var start=function(){var k=LS('grim-chave');if(k){signIn().then(function(){return fs.doc('mesas/'+k+'/meta/info').get()}).then(function(x){if(x.exists)enter(k);else{LS('grim-chave',null);askKey()}}).catch(function(){LS('grim-chave',null);askKey()})}else askKey()};
+      o.querySelector('form').onsubmit=async function(ev){ev.preventDefault();var g=String(o.querySelector('input').value||'').trim();try{var s=await fs.doc('mesas/'+KEY+'/meta/info').get();var h=s.exists&&s.data().gm;if(h&&h===await sha(KEY+'|'+g)){SSs('grim-gm-ok','1');FB.gmOK=true;unlock(o,'Salve, Mestre','A mesa é sua.',function(){res(true)})}else shake(o,'Chave errada.')}catch(e){shake(o,'Não consegui conferir ('+((e&&e.code)||'erro')+').')}}})};
+  var start=function(){LS('grim-chave',null);askKey()};
   document.body?start():document.addEventListener('DOMContentLoaded',start);
 })();
