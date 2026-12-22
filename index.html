@@ -100,7 +100,7 @@ window.GRIM_FIREBASE = {
   function unlock(o,title,sub,done){o.classList.add('ok');var h=o.querySelector('h1'),p=o.querySelector('p'),b=o.querySelector('button[type=submit]');if(b)b.textContent='✓';
     if(h)h.textContent=title;if(p)p.textContent=sub;var e=o.querySelector('.ge');if(e)e.textContent='';
     setTimeout(function(){burst(o);o.classList.add('open')},750);if(!o.classList.contains('clear'))setTimeout(function(){o.classList.add('out')},950);
-    setTimeout(function(){o.remove();if(BG&&o.classList.contains('clear')){var g=BG;BG=null;g.classList.add('out');setTimeout(function(){g.remove()},1000)}replayWel();done&&done()},1500)}
+    setTimeout(function(){o.remove();if(BG&&o.classList.contains('clear')){var g=BG;BG=null;g.classList.add('out');setTimeout(function(){g.remove()},1000)}replayWel();done&&done();setTimeout(function(){document.dispatchEvent(new Event('grim-ready'))},50)},1500)}
   function close(o){o.classList.add('out');setTimeout(function(){o.remove()},600)}
   function shake(o,msg){o.querySelector('.ge').textContent=msg;o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake')}
   function signIn(){return auth.currentUser?Promise.resolve(auth.currentUser):auth.signInAnonymously().then(function(r){return r.user})}
@@ -154,6 +154,12 @@ html[data-c=sol] #sol,html[data-c=ela] #ela,html[data-c=ilu] #ilu,html[data-c=cm
 </style>
 </head>
 <body>
+<script>
+/* popups só depois da chave e do "Quem é você?" */
+window.GRIM_GATE=()=>{if(document.querySelector('.gkey'))return false;const w=document.querySelector('.wel');return !w||w.hidden||w.classList.contains('out')};
+(()=>{const Q=[],sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(!window.GRIM_GATE()&&!this.closest('.wel')){if(!Q.includes(this))Q.push(this);return}return sm.call(this)};
+document.addEventListener('grim-ready',()=>{if(!window.GRIM_GATE())return;Q.splice(0).forEach(d=>{try{if(d.isConnected&&!d.open)sm.call(d)}catch(e){}})})})();
+</script>
 
 <style>
 nav{position:sticky;top:0;z-index:5;display:flex;justify-content:center;gap:8px;padding:10px 16px;background:rgba(13,13,17,.92);border-bottom:1px solid #3b3427;backdrop-filter:blur(6px)}
@@ -265,7 +271,7 @@ for(let i=0;i<46;i++){const e=document.createElement('i');e.style.cssText=`left:
 const GL='ΔΨΩאבג✶ᚠᚱᛟ§¶';for(let i=0;i<14;i++){const e=document.createElement('span');e.className='wglyph';e.textContent=GL[i%GL.length];e.style.cssText=`left:${Math.random()*100}%;bottom:0;animation-delay:${(Math.random()*12).toFixed(2)}s;animation-duration:${(10+Math.random()*8).toFixed(2)}s`;st.appendChild(e)}
 function open(){W.hidden=false;W.classList.remove('out','greet');MSG.innerHTML='';W.querySelectorAll('.wcard').forEach(c=>{c.classList.toggle('last',c.dataset.who===window.GRIM_ME);const o=c.querySelector('.wlast');if(o)o.remove();if(c.dataset.who===window.GRIM_ME)c.insertAdjacentHTML('afterbegin','<span class="wlast">Última vez</span>')});document.documentElement.style.overflow='hidden';setTimeout(()=>{const f=W.querySelector('.wcard.last')||W.querySelector('.wcard');f&&f.focus({preventScroll:true})},900)}
 let done=null;
-function close(){W.classList.add('out');document.documentElement.style.overflow='';setTimeout(()=>{W.hidden=true},700)}
+function close(){W.classList.add('out');document.documentElement.style.overflow='';setTimeout(()=>{W.hidden=true;document.dispatchEvent(new Event('grim-ready'))},700)}
 function choose(who){const FB=window.GRIM_FB;if(who==='gm'&&FB&&FB.ok&&!FB.gmOK&&!SS('grim-gm-ok')){FB.checkGM().then(okk=>{if(okk)choose('gm')});return}const I=INFO[who];const changed=(window.GRIM_ME||'')!==who;
  MSG.style.setProperty('--wc',I.c);MSG.style.setProperty('--wg',I.g);
  MSG.innerHTML=(I.img?`<img src="${I.img}" alt="">`:'')+`<b>${I.t}</b><span>${I.s}</span>`;
@@ -2876,11 +2882,11 @@ function choose(o){return new Promise(res=>{dlgOpen(`<div class="chz ${o.tone||'
  e=>{const b=e.target.closest('[data-v]');if(!b)return;dlgClose('ok');res(b.dataset.v)},v=>{if(v!=='ok')res(undefined)});setTimeout(()=>{const g=DLG.querySelector('.btn.gold');g&&g.focus()},50)})}
 /* ---------- anúncios em tela cheia ---------- */
 const FXQ=[];let fxOn=false;
-function bigFx(html,cls,ms){FXQ.push([html,cls,ms]);if(!fxOn)nextFx()}
+function bigFx(html,cls,ms){if(!window.GRIM_GATE())return;FXQ.push([html,cls,ms]);if(!fxOn)nextFx()}
 function nextFx(){const it=FXQ.shift();if(!it){fxOn=false;return}fxOn=true;const [html,cls,ms]=it;const o=document.createElement('div');o.className='bigfx '+(cls||'');o.innerHTML=`<div class="bfin">${html}</div>`;document.body.appendChild(o);let gone=false;const end=()=>{if(gone)return;gone=true;o.classList.add('out');setTimeout(()=>{o.remove();nextFx()},350)};o.onclick=end;setTimeout(end,ms||2600)}
 const portrait=f=>{const im=imgOf(f);return im?`<img src="${im}" alt="">`:`<i>${esc(initials(f.n))}</i>`};
-function turnFx(f,nx){const mineT=f.ck&&f.ck===window.GRIM_ME;bigFx(`<div class="tfx ${TIER(f.hp,f.mx)} ${f.ck?'c-'+f.ck:f.ally?'c-ally':'c-npc'}"><div class="tfp">${portrait(f)}</div><div class="tft"><small>Rodada ${esc(ST.round)} · ${mineT?'é com você':'próximo a jogar'}</small><b>${mineT?'Sua vez, '+esc(f.n)+'!':esc(f.n)}</b>${nx?`<span>A seguir: ${esc(nx.n)}</span>`:''}</div></div>`,'turn',2300)}
-function atkFx(r){const by=r.ck==='npc'?(r.who||'Mestre'):(NM[r.ck]||r.who||'');const tf=Object.values(F).find(x=>x.n===r.tgt);const bf=Object.values(F).find(x=>x.n===by);
+function turnFx(f,nx){if(!window.GRIM_GATE())return;const mineT=f.ck&&f.ck===window.GRIM_ME;bigFx(`<div class="tfx ${TIER(f.hp,f.mx)} ${f.ck?'c-'+f.ck:f.ally?'c-ally':'c-npc'}"><div class="tfp">${portrait(f)}</div><div class="tft"><small>Rodada ${esc(ST.round)} · ${mineT?'é com você':'próximo a jogar'}</small><b>${mineT?'Sua vez, '+esc(f.n)+'!':esc(f.n)}</b>${nx?`<span>A seguir: ${esc(nx.n)}</span>`:''}</div></div>`,'turn',2300)}
+function atkFx(r){if(!window.GRIM_GATE())return;const by=r.ck==='npc'?(r.who||'Mestre'):(NM[r.ck]||r.who||'');const tf=Object.values(F).find(x=>x.n===r.tgt);const bf=Object.values(F).find(x=>x.n===by);
  const res=r.neg?`<span class="stamp">${esc(r.neg)}</span>`:r.kind==='heal'?`<b class="afh">+${esc(r.tot)} PV</b>`:`<b class="afd">${esc(r.dmg!=null?r.dmg:r.tot)} de dano</b>`;
  bigFx(`<div class="afx"><div class="afp">${bf?portrait(bf):''}</div><div class="aft"><small>${esc(by)} ${r.kind==='heal'?'curou':'atacou'}</small><b>${esc(r.tgt)}</b><span>${esc(r.txt||'')}</span>${res}</div><div class="afp tg ${tf?TIER(tf.hp,tf.mx):''}">${tf?portrait(tf):''}</div></div>`,r.neg?'neg':'atk',2800)}
 async function creatureAttack(id,ai){const f=F[id];if(!f||!f.atks||!f.atks[ai])return;const a=f.atks[ai];const T=await pickTarget({title:`${f.n}: ${a.n||'Ataque'}`});if(T===undefined)return;
@@ -3103,7 +3109,7 @@ function showClear(){const o={id:null,t:Date.now()};SHOW=o;if(mode==='db')W.chai
 const MINI=document.createElement('button');MINI.type='button';MINI.className='showmini';MINI.hidden=true;document.body.appendChild(MINI);MINI.onclick=()=>{shownId=null;onShow(true)};
 let SO=null;
 function closeOverlay(){if(!SO)return;const o=SO;SO=null;o.classList.add('out');setTimeout(()=>o.remove(),350)}
-function onShow(force){const s=SHOW;const active=s&&s.id&&(Date.now()-(s.t||0)<2*3600e3);
+function onShow(force){if(!window.GRIM_GATE()){if(!onShow._w){onShow._w=1;document.addEventListener('grim-ready',()=>{onShow._w=0;onShow(force)},{once:true})}return}const s=SHOW;const active=s&&s.id&&(Date.now()-(s.t||0)<2*3600e3);
  if(!active){closeOverlay();MINI.hidden=true;return}
  const im=safeImg(s.img);MINI.innerHTML=`${im?`<img src="${im}" alt="">`:''}<span>${esc(s.byn||'Mestre')} está mostrando${s.n?': '+esc(s.n):''}</span>`;
  if(shownId===s.id&&!force){MINI.hidden=!!SO;return}
@@ -3857,7 +3863,7 @@ function onData(){const gm=isGM();let want;
  if(!gm&&lastActive!==undefined&&want&&want!==lastActive&&document.documentElement.classList.contains('mapmode'))sceneFx(SC[want].n);
  lastActive=want;
  if(want!==view){view=want;watchView()}else draw()}
-function sceneFx(n){if(RMQ.matches)return;const o=document.createElement('div');o.className='mpscene';o.innerHTML=`<div><small>Nova cena</small><b>${esc(n||'')}</b></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2500)}
+function sceneFx(n){if(RMQ.matches||!window.GRIM_GATE())return;const o=document.createElement('div');o.className='mpscene';o.innerHTML=`<div><small>Nova cena</small><b>${esc(n||'')}</b></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2500)}
 let cT=null;document.addEventListener('grim-cmb',()=>{clearTimeout(cT);cT=setTimeout(()=>{if(view)drawToks();if(panel==='stock')drawStock()},60)});
 new MutationObserver(()=>{if(document.documentElement.classList.contains('mapmode')){if(fitNext||!STG.style.transform)requestAnimationFrame(()=>fit(false))}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 

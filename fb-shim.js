@@ -80,7 +80,7 @@
   function unlock(o,title,sub,done){o.classList.add('ok');var h=o.querySelector('h1'),p=o.querySelector('p'),b=o.querySelector('button[type=submit]');if(b)b.textContent='✓';
     if(h)h.textContent=title;if(p)p.textContent=sub;var e=o.querySelector('.ge');if(e)e.textContent='';
     setTimeout(function(){burst(o);o.classList.add('open')},750);if(!o.classList.contains('clear'))setTimeout(function(){o.classList.add('out')},950);
-    setTimeout(function(){o.remove();if(BG&&o.classList.contains('clear')){var g=BG;BG=null;g.classList.add('out');setTimeout(function(){g.remove()},1000)}replayWel();done&&done()},1500)}
+    setTimeout(function(){o.remove();if(BG&&o.classList.contains('clear')){var g=BG;BG=null;g.classList.add('out');setTimeout(function(){g.remove()},1000)}replayWel();done&&done();setTimeout(function(){document.dispatchEvent(new Event('grim-ready'))},50)},1500)}
   function close(o){o.classList.add('out');setTimeout(function(){o.remove()},600)}
   function shake(o,msg){o.querySelector('.ge').textContent=msg;o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake')}
   function signIn(){return auth.currentUser?Promise.resolve(auth.currentUser):auth.signInAnonymously().then(function(r){return r.user})}
