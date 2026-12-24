@@ -104,7 +104,7 @@ window.GRIM_FIREBASE = {
   function close(o){o.classList.add('out');setTimeout(function(){o.remove()},600)}
   function shake(o,msg){o.querySelector('.ge').textContent=msg;o.classList.remove('shake');void o.offsetWidth;o.classList.add('shake')}
   function signIn(){return auth.currentUser?Promise.resolve(auth.currentUser):auth.signInAnonymously().then(function(r){return r.user})}
-  function enter(k){KEY=k;FB.key=k;void 0;resolveReady();addOut()}
+  function enter(k){KEY=k;FB.key=k;SSs('grim-fresh',k);resolveReady();addOut()}
   function addOut(){if(document.querySelector('.gout'))return;var o=document.createElement('button');o.type='button';o.className='gout';o.textContent='Trocar de mesa';o.title='Sair desta mesa e digitar outra chave';o.onclick=function(){LS('grim-chave',null);try{sessionStorage.clear()}catch(e){}location.reload()};var w=document.querySelector('.wel .winner');if(w){o.classList.add('inwel');w.appendChild(o)}else document.body.appendChild(o)}
   function askKey(){bg();var o=overlay(LOCK+'<h1>Grimório</h1><p>O livro só se abre para quem conhece a palavra.</p><form novalidate><input type="password" autocomplete="current-password" placeholder="Insira a chave da mesa" aria-label="Chave da mesa" maxlength="80"><button type="submit">Abrir o grimório</button></form><span class="ge" role="alert"></span>');
     o.querySelector('form').onsubmit=async function(ev){ev.preventDefault();var k=norm(o.querySelector('input').value);if(k.length<6){shake(o,'Este livro ainda não está aberto. Tem certeza que a palavra é essa?');return}
@@ -114,7 +114,7 @@ window.GRIM_FIREBASE = {
     return new Promise(function(res){var o=overlay(LOCK+'<h1>Mestre?</h1><p>Prove que é você quem conduz a mesa.</p><form novalidate><input type="password" autocomplete="off" placeholder="Chave do mestre" aria-label="Chave do mestre" maxlength="80"><button type="submit">Entrar como Mestre</button><button type="button" class="sec">Cancelar</button></form><span class="ge" role="alert"></span>');o.style.zIndex=270;
       o.querySelector('.sec').onclick=function(){close(o);res(false)};
       o.querySelector('form').onsubmit=async function(ev){ev.preventDefault();var g=String(o.querySelector('input').value||'').trim();try{var s=await fs.doc('mesas/'+KEY+'/meta/info').get();var h=s.exists&&s.data().gm;if(h&&h===await sha(KEY+'|'+g)){SSs('grim-gm-ok','1');FB.gmOK=true;unlock(o,'Salve, Mestre','A mesa é sua.',function(){res(true)})}else shake(o,'Chave errada.')}catch(e){shake(o,'Não consegui conferir ('+((e&&e.code)||'erro')+').')}}})};
-  var start=function(){LS('grim-chave',null);askKey()};
+  var start=function(){LS('grim-chave',null);var c=SSg('grim-carry');SSs('grim-carry',null);if(!c){askKey();return}signIn().then(function(){return fs.doc('mesas/'+c+'/meta/info').get()}).then(function(x){if(x.exists){enter(c);setTimeout(function(){document.dispatchEvent(new Event('grim-ready'))},60)}else askKey()}).catch(function(){askKey()})};
   document.body?start():document.addEventListener('DOMContentLoaded',start);
 })();
 
@@ -126,7 +126,7 @@ window.GRIM_FIREBASE = {
 <meta name="claude:search" content="Grimório interativo de dois gêmeos elfos para D&amp;D 5e: um warlock do Hexblade em tema escuro de tinta e dourado e uma clériga em tema claro e azul. Cada aba tem ficha, inventário, vida, magia, condições e anotações para marcar em jogo, com cartões de magias expansíveis ou em formato de cartas de TCG. A aba Iluminuras é uma galeria de telas ilustradas com visualização ampliada.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=IM+Fell+English:ital@1&family=Noto+Sans:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=IM+Fell+English:ital@1&family=Noto+Sans:ital,wght@0,400;0,600;1,400&family=Caveat:wght@500;700&family=Kalam&family=Shadows+Into+Light+Two&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark}
 .sol{--bg:#0d0d11;--pan:#16161c;--pan2:#1d1c23;--deep:#111116;--ink:#ebe4d6;--dim:#a99f8c;--acc:#c6a15b;--acc2:#8a6d38;--line:#3b3427;--head:#f3e6c6;--on:#1a1408;--dmgbg:#2a1712;--dmgbd:#6b3324;--dmg:#f0b9a6;--bufbg:#14202b;--bufbd:#3d5770;--buf:#a9c8e4;--bar:#b5533c;color-scheme:dark}
@@ -156,6 +156,15 @@ html[data-c=sol] #sol,html[data-c=ela] #ela,html[data-c=ilu] #ilu,html[data-c=cm
 <body>
 <script>
 /* popups só depois da chave e do "Quem é você?" */
+(()=>{const AK='grim-anim';let AM='auto';try{AM=localStorage.getItem(AK)||'auto'}catch(e){}
+const rmm=window.matchMedia.bind(window),real=rmm('(prefers-reduced-motion: reduce)');
+const reduced=()=>AM==='off'||AM==='low'||(AM==='auto'&&real.matches);
+window.matchMedia=q=>{if(/prefers-reduced-motion:\s*reduce/.test(q)){const L=rmm(q);return{media:q,get matches(){return reduced()},addEventListener:(...a)=>L.addEventListener(...a),removeEventListener:(...a)=>L.removeEventListener(...a),addListener:f=>L.addListener&&L.addListener(f),removeListener:f=>L.removeListener&&L.removeListener(f),onchange:null,dispatchEvent:()=>false}}return rmm(q)};
+const ea=Element.prototype.animate;Element.prototype.animate=function(k,o){if(AM==='off'){o=typeof o==='number'?1:Object.assign({},o||{},{duration:1,delay:0,iterations:(o&&o.iterations===Infinity)?1:(o&&o.iterations)||1})}return ea.call(this,k,o)};
+const apply=()=>{const h=document.documentElement;h.classList.toggle('noanim',AM==='off');h.classList.toggle('lowanim',AM==='low');document.querySelectorAll('[data-anim]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.anim===AM)))};
+window.GRIM_ANIM={get:()=>AM,set:v=>{AM=v;try{localStorage.setItem(AK,v)}catch(e){}apply()}};apply();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-anim]');if(b){e.preventDefault();e.stopPropagation();window.GRIM_ANIM.set(b.dataset.anim)}},true);
+document.addEventListener('DOMContentLoaded',apply)})();
 window.GRIM_GATE=()=>{if(document.querySelector('.gkey'))return false;const w=document.querySelector('.wel');return !w||w.hidden||w.classList.contains('out')};
 (()=>{const Q=[],sm=HTMLDialogElement.prototype.showModal;HTMLDialogElement.prototype.showModal=function(){if(!window.GRIM_GATE()&&!this.closest('.wel')){if(!Q.includes(this))Q.push(this);return}return sm.call(this)};
 document.addEventListener('grim-ready',()=>{if(!window.GRIM_GATE())return;Q.splice(0).forEach(d=>{try{if(d.isConnected&&!d.open)sm.call(d)}catch(e){}})})})();
@@ -254,7 +263,16 @@ html.ro-view .secnav{top:106px}
       <button type="button" class="wcard ves" data-who="ves"><img src="vesshira.webp" alt=""><span class="wn"><b>Vesshira</b><span>Paladina da Vingança</span></span></button>
       <button type="button" class="wcard gm" data-who="gm"><span class="wgm"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M24 4l17 9.8v19.6L24 44 7 33.4V13.8z"/><path d="M24 4l-8.5 25.5h17L24 4M7 13.8l8.5 15.7M41 13.8l-8.5 15.7M15.5 29.5L24 44l8.5-14.5" opacity=".5"/></svg></span><span class="wn"><b>Mestre</b><span>Quem conduz a mesa</span></span></button>
     </div>
-    <button type="button" class="wskip" data-who="">Só quero olhar</button>
+    <style>
+html.noanim *,html.noanim *::before,html.noanim *::after{animation-duration:.001ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.001ms!important;transition-delay:0s!important;scroll-behavior:auto!important}
+html.lowanim *,html.lowanim *::before,html.lowanim *::after{animation-iteration-count:1!important;scroll-behavior:auto!important}
+.wanim{margin-top:14px;display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;border:1px solid rgba(169,159,140,.3);background:rgba(10,8,7,.5);opacity:0;animation:wUp .8s 1.2s ease forwards}
+.wanim span{font-size:12px;color:#a99f8c;padding:0 8px 0 10px;text-transform:uppercase;letter-spacing:.08em}
+.wanim button{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:none;color:#d8cfbd;font:600 13px 'Noto Sans',sans-serif;cursor:pointer}
+.wanim button[aria-pressed=true]{background:#e3c891;color:#1a1408}
+@media(max-width:520px){.wanim{flex-wrap:wrap;justify-content:center;border-radius:16px}.wanim span{flex-basis:100%;text-align:center;padding:4px 0}}
+</style>
+<button type="button" class="wskip" data-who="">Só quero olhar</button><div class="wanim" role="group" aria-label="Animações do site"><span>Animações</span><button type="button" data-anim="auto">Completas</button><button type="button" data-anim="low">Reduzidas</button><button type="button" data-anim="off">Desligadas</button></div>
   </div>
   <div class="wmsg" id="wmsg" aria-live="polite"></div>
 </div>
@@ -271,13 +289,13 @@ for(let i=0;i<46;i++){const e=document.createElement('i');e.style.cssText=`left:
 const GL='ΔΨΩאבג✶ᚠᚱᛟ§¶';for(let i=0;i<14;i++){const e=document.createElement('span');e.className='wglyph';e.textContent=GL[i%GL.length];e.style.cssText=`left:${Math.random()*100}%;bottom:0;animation-delay:${(Math.random()*12).toFixed(2)}s;animation-duration:${(10+Math.random()*8).toFixed(2)}s`;st.appendChild(e)}
 function open(){W.hidden=false;W.classList.remove('out','greet');MSG.innerHTML='';W.querySelectorAll('.wcard').forEach(c=>{c.classList.toggle('last',c.dataset.who===window.GRIM_ME);const o=c.querySelector('.wlast');if(o)o.remove();if(c.dataset.who===window.GRIM_ME)c.insertAdjacentHTML('afterbegin','<span class="wlast">Última vez</span>')});document.documentElement.style.overflow='hidden';setTimeout(()=>{const f=W.querySelector('.wcard.last')||W.querySelector('.wcard');f&&f.focus({preventScroll:true})},900)}
 let done=null;
-function close(){W.classList.add('out');document.documentElement.style.overflow='';setTimeout(()=>{W.hidden=true;document.dispatchEvent(new Event('grim-ready'))},700)}
+function close(){W.classList.add('out');document.documentElement.style.overflow='';try{sessionStorage.removeItem('grim-fresh')}catch(e){}setTimeout(()=>{W.hidden=true;document.dispatchEvent(new Event('grim-ready'))},700)}
 function choose(who){const FB=window.GRIM_FB;if(who==='gm'&&FB&&FB.ok&&!FB.gmOK&&!SS('grim-gm-ok')){FB.checkGM().then(okk=>{if(okk)choose('gm')});return}const I=INFO[who];const changed=(window.GRIM_ME||'')!==who;
  MSG.style.setProperty('--wc',I.c);MSG.style.setProperty('--wg',I.g);
  MSG.innerHTML=(I.img?`<img src="${I.img}" alt="">`:'')+`<b>${I.t}</b><span>${I.s}</span>`;
  W.classList.add('greet');SS('grim-welcomed','1');
  LS('grim-me',who||null);
- const go=()=>{if(done)return;done=1;if(changed){if(I.h)location.hash=I.h;SS('grim-switch','1');location.reload();return}if(I.h&&location.hash!==I.h)location.hash=I.h;close();done=null};
+ const go=()=>{if(done)return;done=1;if(changed){if(I.h)location.hash=I.h;SS('grim-switch','1');if(SS('grim-fresh'))SS('grim-carry',SS('grim-fresh'));location.reload();return}if(I.h&&location.hash!==I.h)location.hash=I.h;close();done=null};
  setTimeout(go,2600);W.onclick=()=>{if(W.classList.contains('greet'))go()}}
 W.addEventListener('click',e=>{const b=e.target.closest('[data-who]');if(b&&!W.classList.contains('greet')){e.stopPropagation();choose(b.dataset.who)}});
 W.addEventListener('keydown',e=>{if(e.key==='Escape'&&!W.classList.contains('greet')&&window.GRIM_ME!==null){choose(window.GRIM_ME||'')}});
@@ -294,7 +312,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 })();
 </script>
 
-<nav aria-label="Personagens"><a href="#solan">Solan</a><a href="#elandril">Elandril</a><a href="#vesshira">Vesshira</a><span class="nsep" aria-hidden="true"></span><a href="#iluminuras">Iluminuras</a><a href="#combate">Combate</a><a href="#mapa">Mapa</a><a href="#cronicas">Crônicas</a><a href="#ficha">Ficha</a></nav>
+<nav aria-label="Personagens"><a href="#solan">Solan</a><a href="#elandril">Elandril</a><a href="#vesshira">Vesshira</a><span class="nsep" aria-hidden="true"></span><a href="#iluminuras">Iluminuras</a><a href="#combate">Combate</a><a href="#cronicas">Crônicas</a><a href="#cadernos">Cadernos</a><a href="#ficha">Ficha</a></nav>
 <script>
 (function(){const N=document.querySelector('nav');if(!N)return;const nv=document.createElement('div');nv.className='nscroll';[...N.childNodes].forEach(c=>nv.appendChild(c));N.prepend(nv);const mq=matchMedia('(max-width:760px)');
 function go(sm){if(!mq.matches)return;const a=nv.querySelector('a[aria-current=page]')||nv.querySelector('a[href="'+location.hash+'"]');if(!a)return;const L=a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2+20;nv.scrollTo({left:Math.max(0,L),behavior:sm?'smooth':'auto'})}
@@ -437,7 +455,7 @@ header:has(.stat:hover),header:has(.stat:focus){z-index:6}
 <section class="invs"><div class="wrap"><details class="fold" data-fold="inv" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0112 0v10a2 2 0 01-2 2H8a2 2 0 01-2-2z"/><path d="M9 5V4a3 3 0 016 0v1M9 15h6v6M9 15v6"/></svg>Inventário</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="invtop" id="sol-invtop"></div><div class="icols"><details class="fold isub" data-fold="ieq" open><summary><h3 class="ih">Equipado <span class="cnt" id="sol-eqn"></span></h3><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="ilist" id="sol-eq"></div></details><details class="fold isub" data-fold="ibag" open><summary><h3 class="ih">Mochila <span class="cnt" id="sol-bagn"></span></h3><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="ilist" id="sol-bag"></div></details></div><form class="add" id="sol-add" novalidate><h3 class="ih" style="margin-top:0">Adicionar item</h3><div class="arow"><label>Nome<input id="sol-an" type="text" placeholder="Poção de cura" autocomplete="off"></label><label class="sm">Qtd.<input id="sol-aq" type="number" min="1" value="1"></label><label class="sm">Tipo<select id="sol-at"><option value="item">Item</option><option value="arma">Arma</option><option value="armadura">Armadura</option><option value="escudo">Escudo</option><option value="foco">Foco</option></select></label><label class="armsel" hidden>Modelo<select id="sol-aa"></select></label><label>Nota<input id="sol-ad" type="text" placeholder="1d8 cortante, sintonizada..." autocomplete="off"></label></div><p class="err" id="sol-aerr" hidden>Dê um nome ao item.</p><button class="btn gold" type="submit">Adicionar à mochila</button></form></details></div></section>
 <section class="lib"><div class="wrap"><details class="fold top" data-fold="grim" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z"/></svg>Grimório</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><p class="fell motto">Quem lê, assina.</p><div class="filters" role="toolbar" aria-label="Filtrar"></div><div class="list"></div></details></div></section>
 <section class="notes cond"><div class="wrap"><details class="fold" data-fold="cond"><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/><path d="M4 12h4l2-3 2 5 2-2h6"/></svg>Condições</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="jtabs ctabs" role="tablist" aria-label="Condições"><button type="button" role="tab" data-ct="ativos" aria-selected="true">Efeitos e condições</button><button type="button" role="tab" data-ct="raca" aria-selected="false">Passivas raciais</button></div><div class="cpane" data-cp="raca" hidden><div class="rlist" id="sol-race"></div></div><div class="cpane" data-cp="ativos"><p class="note" style="font-size:15px">Toque numa condição para marcar no personagem. As marcadas aparecem em "Em jogo".</p><div class="slab" style="margin-top:6px">Efeitos ativos</div><div class="effs" id="sol-effs"></div><div class="slab" style="margin-top:14px">Condições</div><div class="cchips" id="sol-cchips"></div><div class="clist" id="sol-clist"></div></div></details></div></section>
-<section class="notes"><div class="wrap"><details class="fold" data-fold="notas" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C14 4 8 8 6 16l-2 4"/><path d="M20 4c0 6-5 11-12 12M9 13h4"/></svg>Anotações</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><textarea id="sol-notes" rows="10" placeholder="Ganchos, nomes, pistas, o que o patrono disse..." aria-label="Anotações de Solan"></textarea><div class="nrow"><span class="note" id="sol-nstat">Salvo neste navegador.</span><button class="btn" id="sol-copy">Copiar</button></div></details></div></section>
+<section class="notes"><div class="wrap"><details class="fold" data-fold="notas" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C14 4 8 8 6 16l-2 4"/><path d="M20 4c0 6-5 11-12 12M9 13h4"/></svg>Anotações</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><textarea id="sol-notes" rows="10" placeholder="Ganchos, nomes, pistas, o que o patrono disse..." aria-label="Anotações de Solan"></textarea><div class="nrow"><span class="note" id="sol-nstat">Salvo neste navegador.</span><button class="btn" id="sol-copy">Copiar</button><a class="btn" href="#cadernos">Abrir o caderno</a></div></details></div></section>
 <section class="lore"><div class="wrap"><details class="fold" data-fold="lore" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2 2 2 4 0 5-2-1-2-3 0-5z"/><rect x="9" y="9" width="6" height="12" rx="1"/></svg>Lore</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="lgrid">
   <img loading="lazy" decoding="async" src="solan.webp" alt="Retrato de Solan: elfo de cabelo preto preso num coque, com letras tatuadas no rosto e no pescoço, lendo um livro com as mãos manchadas de tinta numa biblioteca escura" width="667" height="1000">
   <div>
@@ -494,7 +512,7 @@ header:has(.stat:hover),header:has(.stat:focus){z-index:6}
 <section class="invs"><div class="wrap"><details class="fold" data-fold="inv" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0112 0v10a2 2 0 01-2 2H8a2 2 0 01-2-2z"/><path d="M9 5V4a3 3 0 016 0v1M9 15h6v6M9 15v6"/></svg>Inventário</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="invtop" id="ela-invtop"></div><div class="icols"><details class="fold isub" data-fold="ieq" open><summary><h3 class="ih">Equipado <span class="cnt" id="ela-eqn"></span></h3><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="ilist" id="ela-eq"></div></details><details class="fold isub" data-fold="ibag" open><summary><h3 class="ih">Mochila <span class="cnt" id="ela-bagn"></span></h3><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="ilist" id="ela-bag"></div></details></div><form class="add" id="ela-add" novalidate><h3 class="ih" style="margin-top:0">Adicionar item</h3><div class="arow"><label>Nome<input id="ela-an" type="text" placeholder="Poção de cura" autocomplete="off"></label><label class="sm">Qtd.<input id="ela-aq" type="number" min="1" value="1"></label><label class="sm">Tipo<select id="ela-at"><option value="item">Item</option><option value="arma">Arma</option><option value="armadura">Armadura</option><option value="escudo">Escudo</option><option value="foco">Foco</option></select></label><label class="armsel" hidden>Modelo<select id="ela-aa"></select></label><label>Nota<input id="ela-ad" type="text" placeholder="1d8 cortante, sintonizada..." autocomplete="off"></label></div><p class="err" id="ela-aerr" hidden>Dê um nome ao item.</p><button class="btn gold" type="submit">Adicionar à mochila</button></form></details></div></section>
 <section class="lib"><div class="wrap"><details class="fold top" data-fold="grim" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z"/></svg>Livro de orações</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><p class="fell motto">Todo livro guarda uma verdade.</p><div class="filters" role="toolbar" aria-label="Filtrar"></div><div class="list"></div></details></div></section>
 <section class="notes cond"><div class="wrap"><details class="fold" data-fold="cond"><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/><path d="M4 12h4l2-3 2 5 2-2h6"/></svg>Condições</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="jtabs ctabs" role="tablist" aria-label="Condições"><button type="button" role="tab" data-ct="ativos" aria-selected="true">Efeitos e condições</button><button type="button" role="tab" data-ct="raca" aria-selected="false">Passivas raciais</button></div><div class="cpane" data-cp="raca" hidden><div class="rlist" id="ela-race"></div></div><div class="cpane" data-cp="ativos"><p class="note" style="font-size:15px">Toque numa condição para marcar no personagem. As marcadas aparecem em "Em jogo".</p><div class="slab" style="margin-top:6px">Efeitos ativos</div><div class="effs" id="ela-effs"></div><div class="slab" style="margin-top:14px">Condições</div><div class="cchips" id="ela-cchips"></div><div class="clist" id="ela-clist"></div></div></details></div></section>
-<section class="notes"><div class="wrap"><details class="fold" data-fold="notas" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C14 4 8 8 6 16l-2 4"/><path d="M20 4c0 6-5 11-12 12M9 13h4"/></svg>Anotações</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><textarea id="ela-notes" rows="10" placeholder="Pistas, nomes, livros que quer ler, preocupações com o irmão..." aria-label="Anotações de Elandril"></textarea><div class="nrow"><span class="note" id="ela-nstat">Salvo neste navegador.</span><button class="btn" id="ela-copy">Copiar</button></div></details></div></section>
+<section class="notes"><div class="wrap"><details class="fold" data-fold="notas" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C14 4 8 8 6 16l-2 4"/><path d="M20 4c0 6-5 11-12 12M9 13h4"/></svg>Anotações</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><textarea id="ela-notes" rows="10" placeholder="Pistas, nomes, livros que quer ler, preocupações com o irmão..." aria-label="Anotações de Elandril"></textarea><div class="nrow"><span class="note" id="ela-nstat">Salvo neste navegador.</span><button class="btn" id="ela-copy">Copiar</button><a class="btn" href="#cadernos">Abrir o caderno</a></div></details></div></section>
 <section class="lore"><div class="wrap"><details class="fold" data-fold="lore" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2 2 2 4 0 5-2-1-2-3 0-5z"/><rect x="9" y="9" width="6" height="12" rx="1"/></svg>Lore</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="lgrid">
   <img loading="lazy" decoding="async" src="elandril.webp" alt="Retrato de Elandril: elfa de cabelo loiro curto com uma mecha preta, cota de escamas e capa azul, erguendo a mão com uma luz mágica dourada numa biblioteca" width="735" height="1122">
   <div>
@@ -549,7 +567,7 @@ header:has(.stat:hover),header:has(.stat:focus){z-index:6}
 <section class="invs"><div class="wrap"><details class="fold" data-fold="inv" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0112 0v10a2 2 0 01-2 2H8a2 2 0 01-2-2z"/><path d="M9 5V4a3 3 0 016 0v1M9 15h6v6M9 15v6"/></svg>Inventário</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="invtop" id="ves-invtop"></div><div class="icols"><details class="fold isub" data-fold="ieq" open><summary><h3 class="ih">Equipado <span class="cnt" id="ves-eqn"></span></h3><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="ilist" id="ves-eq"></div></details><details class="fold isub" data-fold="ibag" open><summary><h3 class="ih">Mochila <span class="cnt" id="ves-bagn"></span></h3><svg class="chev" width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="ilist" id="ves-bag"></div></details></div><form class="add" id="ves-add" novalidate><h3 class="ih" style="margin-top:0">Adicionar item</h3><div class="arow"><label>Nome<input id="ves-an" type="text" placeholder="Poção de cura" autocomplete="off"></label><label class="sm">Qtd.<input id="ves-aq" type="number" min="1" value="1"></label><label class="sm">Tipo<select id="ves-at"><option value="item">Item</option><option value="arma">Arma</option><option value="armadura">Armadura</option><option value="escudo">Escudo</option><option value="foco">Foco</option></select></label><label class="armsel" hidden>Modelo<select id="ves-aa"></select></label><label>Nota<input id="ves-ad" type="text" placeholder="1d8 cortante, sintonizada..." autocomplete="off"></label></div><p class="err" id="ves-aerr" hidden>Dê um nome ao item.</p><button class="btn gold" type="submit">Adicionar à mochila</button></form></details></div></section>
 <section class="lib"><div class="wrap"><details class="fold top" data-fold="grim" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5c3-1 6-1 9 1v14c-3-2-6-2-9-1zM21 5c-3-1-6-1-9 1v14c3-2 6-2 9-1z"/></svg>Juramento</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><p class="fell motto">Ninguém escapa das consequências das próprias escolhas.</p><div class="filters" role="toolbar" aria-label="Filtrar"></div><div class="list"></div></details></div></section>
 <section class="notes cond"><div class="wrap"><details class="fold" data-fold="cond"><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/><path d="M4 12h4l2-3 2 5 2-2h6"/></svg>Condições</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="jtabs ctabs" role="tablist" aria-label="Condições"><button type="button" role="tab" data-ct="ativos" aria-selected="true">Efeitos e condições</button><button type="button" role="tab" data-ct="raca" aria-selected="false">Passivas raciais</button></div><div class="cpane" data-cp="raca" hidden><div class="rlist" id="ves-race"></div></div><div class="cpane" data-cp="ativos"><p class="note" style="font-size:15px">Toque numa condição para marcar no personagem. As marcadas aparecem em "Em jogo".</p><div class="slab" style="margin-top:6px">Efeitos ativos</div><div class="effs" id="ves-effs"></div><div class="slab" style="margin-top:14px">Condições</div><div class="cchips" id="ves-cchips"></div><div class="clist" id="ves-clist"></div></div></details></div></section>
-<section class="notes"><div class="wrap"><details class="fold" data-fold="notas" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C14 4 8 8 6 16l-2 4"/><path d="M20 4c0 6-5 11-12 12M9 13h4"/></svg>Anotações</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><textarea id="ves-notes" rows="10" placeholder="Nomes de quem deve pagar, pistas, promessas, o que Aldric diria..." aria-label="Anotações de Vesshira"></textarea><div class="nrow"><span class="note" id="ves-nstat">Salvo neste navegador.</span><button class="btn" id="ves-copy">Copiar</button></div></details></div></section>
+<section class="notes"><div class="wrap"><details class="fold" data-fold="notas" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4C14 4 8 8 6 16l-2 4"/><path d="M20 4c0 6-5 11-12 12M9 13h4"/></svg>Anotações</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><textarea id="ves-notes" rows="10" placeholder="Nomes de quem deve pagar, pistas, promessas, o que Aldric diria..." aria-label="Anotações de Vesshira"></textarea><div class="nrow"><span class="note" id="ves-nstat">Salvo neste navegador.</span><button class="btn" id="ves-copy">Copiar</button><a class="btn" href="#cadernos">Abrir o caderno</a></div></details></div></section>
 <section class="lore"><div class="wrap"><details class="fold" data-fold="lore" open><summary><h2><svg class="hico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c2 2 2 4 0 5-2-1-2-3 0-5z"/><rect x="9" y="9" width="6" height="12" rx="1"/></svg>Lore</h2><svg class="chev" width="16" height="16" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2l6 5-6 5" fill="none" stroke="currentColor" stroke-width="2"/></svg></summary><div class="lgrid">
   <img loading="lazy" decoding="async" src="vesshira.webp" alt="Retrato de Vesshira: mulher de cabelos negros longos, escamas discretas no rosto e olhos verdes, de cota de malha e capa azul, com espada longa e escudo com o sol e a balança de Hoar, numa taverna" width="735" height="1010">
   <div>
@@ -2380,6 +2398,7 @@ for(const k in C){
   root.querySelectorAll('.stats .stat').forEach((el,i)=>{el.dataset.st=['ca','ini','spd','cd','atk','pp','pb','dv'][i];el.tabIndex=0;const al=()=>el.classList.toggle('rt',el.getBoundingClientRect().left+300>Math.min(innerWidth,document.documentElement.clientWidth));el.addEventListener('mouseenter',al);el.addEventListener('focus',al);el.insertAdjacentHTML('beforeend','<span class="stp" role="tooltip"></span>')});
   sn.insertAdjacentHTML('beforeend','<div class="vitals" aria-live="polite"></div>');VIT=sn.querySelector('.vitals');
   root.querySelector('header').after(sn);
+  (window.GRIMAPI=window.GRIMAPI||{})[k]={ds:v=>{if(!mine())return;ch(()=>{const ds=S.ds;const mark=(t,n)=>{for(let i=0;i<n;i++){const j=ds[t].indexOf(false);if(j>=0)ds[t][j]=true}};if(v===20){S.hp=1;ds.s=[false,false,false];ds.f=[false,false,false]}else if(v===1)mark('f',2);else if(v>=10)mark('s',1);else mark('f',1)},'Teste contra a morte: '+v)}};
   root.addEventListener('click',e=>{const b=e.target.closest('[data-pool]');if(!b)return;e.stopPropagation();if(!mine()){roNote();return}const pl=(c.pools||[]).find(x=>x[0]===b.dataset.pool);if(!pl)return;const cur=S.pool&&S.pool[pl[0]]!=null?S.pool[pl[0]]:pl[2];const nv=Math.max(0,Math.min(pl[2],cur+ +b.dataset.pd));ch(()=>{S.pool=Object.assign({},S.pool);S.pool[pl[0]]=nv},`${pl[1]}: ${nv}/${pl[2]}`)});
   root.classList.add('tabbed');
   const SEC={};secs.forEach(([id])=>{const d=root.querySelector(`details[data-fold="${id}"]`);const sc=d&&d.closest('section');if(sc){sc.dataset.sec=id;SEC[id]={sc,d}}});
@@ -2577,7 +2596,7 @@ lb.addEventListener('click',e=>{if(e.target===lb)lbShut()});
 lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openAt(cur-1);if(e.key==='ArrowRight')openAt(cur+1)});
 gdraw();
 }
-const route=()=>{const c=location.hash==='#elandril'?'ela':location.hash==='#vesshira'?'ves':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'||location.hash==='#mapa'?'cmb':location.hash==='#cronicas'?'cro':location.hash==='#ficha'?'fic':'sol';document.documentElement.classList.toggle('mapmode',location.hash==='#mapa');{const m=document.getElementById(c);if(m&&document.documentElement.dataset.c!==c){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}}document.documentElement.dataset.c=c;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===(c==='cmb'&&location.hash==='#mapa'?'#mapa':({ela:'#elandril',ves:'#vesshira',ilu:'#iluminuras',sol:'#solan',cmb:'#combate',cro:'#cronicas',fic:'#ficha'})[c])?'page':'false'));document.title=c==='ela'?'Grimório de Solan · Elandril':c==='ves'?'Grimório de Solan · Vesshira':c==='ilu'?'Grimório de Solan · Iluminuras':c==='cmb'?(location.hash==='#mapa'?'Grimório de Solan · Mapa':'Grimório de Solan · Combate'):c==='cro'?'Grimório de Solan · Crônicas':c==='fic'?'Grimório de Solan · Ficha':'Grimório de Solan'};
+const route=()=>{const c=location.hash==='#elandril'?'ela':location.hash==='#vesshira'?'ves':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'||location.hash==='#mapa'?'cmb':location.hash==='#cronicas'?'cro':location.hash==='#cadernos'?'cad':location.hash==='#ficha'?'fic':'sol';document.documentElement.classList.toggle('mapmode',location.hash==='#mapa');{const m=document.getElementById(c);if(m&&document.documentElement.dataset.c!==c){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}}document.documentElement.dataset.c=c;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===(({ela:'#elandril',ves:'#vesshira',ilu:'#iluminuras',sol:'#solan',cmb:'#combate',cro:'#cronicas',cad:'#cadernos',fic:'#ficha'})[c])?'page':'false'));document.title=c==='ela'?'Grimório de Solan · Elandril':c==='ves'?'Grimório de Solan · Vesshira':c==='ilu'?'Grimório de Solan · Iluminuras':c==='cmb'?(location.hash==='#mapa'?'Grimório de Solan · Mapa':'Grimório de Solan · Combate'):c==='cro'?'Grimório de Solan · Crônicas':c==='fic'?'Grimório de Solan · Ficha':c==='cad'?'Grimório de Solan · Cadernos':'Grimório de Solan'};
 const RM=matchMedia('(prefers-reduced-motion: reduce)'),FX=document.getElementById('fx');
 document.addEventListener('click',e=>{
  const s=e.target.closest('summary');if(!s)return;const d=s.parentElement;
@@ -2595,7 +2614,7 @@ document.addEventListener('click',e=>{
 });
 let lastPt=null,busy=null;
 document.querySelector('nav').addEventListener('pointerdown',e=>{lastPt=[e.clientX,e.clientY]});
-const tabOf=()=>location.hash==='#elandril'?'ela':location.hash==='#vesshira'?'ves':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'||location.hash==='#mapa'?'cmb':location.hash==='#cronicas'?'cro':location.hash==='#ficha'?'fic':'sol';
+const tabOf=()=>location.hash==='#elandril'?'ela':location.hash==='#vesshira'?'ves':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'||location.hash==='#mapa'?'cmb':location.hash==='#cronicas'?'cro':location.hash==='#cadernos'?'cad':location.hash==='#ficha'?'fic':'sol';
 function transition(c,swap){
  if(busy)busy();
  if(RM.matches||!FX.animate){swap();return}
@@ -2772,7 +2791,7 @@ function dlgOpen(html,onClick,onClose){dlgGen++;DLG.innerHTML=html;DLG.onclick=e
 function dlgClose(v){if(!DLG.open)return;const cb=dlgDone,g=dlgGen;dlgDone=null;DLG.classList.add('closing');setTimeout(()=>{if(g!==dlgGen)return;DLG.classList.remove('closing');try{DLG.close()}catch(e){DLG.removeAttribute('open')}},220);cb&&cb(v)}
 DLG.addEventListener('cancel',e=>{e.preventDefault();dlgClose()});
 /* ---------- alvo ---------- */
-function pickTarget(o){return new Promise(res=>{const L=order();const heal=!!o.heal;
+function pickTarget(o){return new Promise(res=>{const pid=window.GRIM_PRETGT;if(pid&&F[pid]&&!o.heal){const f=F[pid];res({id:pid,n:f.n,ca:f.ca,sv:f.sv||0,ck:f.ck||null});return}const L=order();const heal=!!o.heal;
  const sorted=heal?[...L].sort((a,b)=>(!!b.ck||!!b.ally)-(!!a.ck||!!a.ally)):[...L].sort((a,b)=>(!a.ck&&!a.ally?0:1)-(!b.ck&&!b.ally?0:1));
  const row=f=>{const im=imgOf(f),hp=f.hp!=null&&f.hp!==''?+f.hp:null,mx=+f.mx||0,hid=!f.ck&&f.sec&&f.by!==MYID;return `<button type="button" class="tgo${f.ck===o.ck?' self':''}" data-t="${esc(f.id)}">${im?`<img src="${im}" alt="">`:`<i>${esc(initials(f.n))}</i>`}<span class="tgn"><b>${esc(f.n)}</b><small>${f.ck?'Jogador':f.ally?'Aliado':'Inimigo'}${f.ca!=null&&f.ca!==''?` · CA ${esc(f.ca)}`:''}${hp!=null&&!hid?` · ${hp}${mx?'/'+mx:''} PV`:''}</small></span>${hp!=null&&mx?`<span class="fbar"><i class="${hpCls(hp,mx)}" style="width:${Math.max(0,Math.min(100,hp/mx*100))}%"></i></span>`:''}</button>`};
  dlgOpen(`<h3>${heal?'Quem recebe a cura?':'Quem é o alvo?'}</h3><p class="gsub">${esc(o.title||'')}</p><div class="tgl">${sorted.map(row).join('')||'<p class="gsub">Ninguém na iniciativa.</p>'}</div><div class="gfoot"><button type="button" class="btn" data-x="cancel">Cancelar</button><button type="button" class="btn" data-x="none">Sem alvo</button></div>`,
@@ -3404,8 +3423,8 @@ const SID=(()=>{try{let v=sessionStorage.getItem('grim-pres');if(!v){v=Math.rand
 const COL={sol:'#c6a15b',ela:'#7fa8d6',ves:'#7cc4a0',gm:'#d9773f',vis:'#9d978c'};
 const NM={sol:'Solan',ela:'Elandril',ves:'Vesshira',gm:'Mestre',vis:'Visitante'};
 const IMG={sol:'solan.webp',ela:'elandril.webp',ves:'vesshira.webp'};
-const WHERE={sol:'na ficha do Solan',ela:'na ficha da Elandril',ves:'na ficha da Vesshira',ilu:'nas Iluminuras',cmb:'no Combate',cro:'nas Crônicas',fic:'na Ficha',map:'no Mapa'};
-const HREF={sol:'#solan',ela:'#elandril',ves:'#vesshira',ilu:'#iluminuras',cmb:'#combate',cro:'#cronicas',fic:'#ficha',map:'#mapa'};
+const WHERE={sol:'na ficha do Solan',ela:'na ficha da Elandril',ves:'na ficha da Vesshira',ilu:'nas Iluminuras',cmb:'no Combate',cro:'nas Crônicas',cad:'nos Cadernos',fic:'na Ficha',map:'no Mapa'};
+const HREF={sol:'#solan',ela:'#elandril',ves:'#vesshira',ilu:'#iluminuras',cmb:'#combate',cro:'#cronicas',cad:'#cadernos',fic:'#ficha',map:'#combate'};
 const ON=75e3,BEAT=25e3,OLD=864e5;
 const me=()=>window.GRIM_ME||'vis';
 const tab=()=>document.documentElement.classList.contains('mapmode')?'map':(document.documentElement.dataset.c||'sol');
@@ -3455,13 +3474,8 @@ function beat(extra){if(!ref)return;ref.set(Object.assign({who:me(),tab:tab(),at
 html.mapmode #cmb .cbhead,html.mapmode #cmb .carw,html.mapmode #cb-idle{display:none!important}
 html.mapmode.cb-off #cmb .cbgrid{display:grid!important}
 html.mapmode.cb-off #cmb .cbspot{display:none!important}
-html.mapmode #cmb .cbgrid{max-width:none;scroll-margin-top:70px;grid-template-columns:300px minmax(0,1fr) 290px!important;grid-template-areas:"ord spot feed" "ord map feed";grid-template-rows:auto 1fr;padding:14px 16px 30px;gap:14px}
-html.mapmode #cmb .cbpanel{grid-area:ord;align-self:start}
-html.mapmode #cmb .cbfeed{grid-area:feed;align-self:start;max-height:calc(100vh - 110px);overflow:auto}
-html.mapmode #cmb .cbspot{grid-area:spot;position:static!important;order:0}
+html.mapmode #cmb .mpwrap{display:flex}
 .mpwrap [hidden]{display:none!important}
-html.mapmode #cmb .mpwrap{grid-area:map;display:flex}
-html.mapmode.cb-off #cmb .cbgrid{grid-template-areas:"ord map feed" "ord map feed"}
 html.mapmode #cmb .spcard{display:grid;grid-template-columns:96px minmax(0,1fr);border-radius:14px}
 html.mapmode #cmb .spimg{aspect-ratio:1!important;height:100%;min-height:96px}
 html.mapmode #cmb .spimg>i{font-size:34px}
@@ -3473,8 +3487,6 @@ html.mapmode #cmb .order .fatk{display:none}
 html.mapmode #cmb .order .frow{grid-template-columns:42px minmax(0,1fr) auto;padding:8px 10px;gap:8px}
 html.mapmode #cmb .order .finit{font-size:20px}
 html.mapmode #cmb .spempty{padding:14px}
-@media(max-width:1180px){html.mapmode #cmb .cbgrid{grid-template-columns:240px minmax(0,1fr)!important;grid-template-areas:"spot spot" "map map" "ord feed"}html.mapmode.cb-off #cmb .cbgrid{grid-template-areas:"map map" "ord feed"}}
-@media(max-width:760px){html.mapmode #cmb .cbgrid{grid-template-columns:1fr!important;grid-template-areas:"spot" "map" "ord" "feed";padding:10px 8px 24px}html.mapmode.cb-off #cmb .cbgrid{grid-template-areas:"map" "ord" "feed"}}
 .mpwrap{flex-direction:column;gap:8px;min-width:0;position:relative}
 .mpscenes{display:flex;align-items:center;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 .mpscenes::-webkit-scrollbar{display:none}
@@ -3493,7 +3505,7 @@ html.mapmode #cmb .spempty{padding:14px}
 .mptool .sp{flex:1}
 .mptool .zm{width:36px;padding:0;justify-content:center;font-size:17px}
 .mpname{font-family:Cinzel,serif;font-size:15px;color:var(--head);margin-right:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40%}
-.mpv{position:relative;flex:1;min-height:440px;height:calc(100vh - 210px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b0908;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+.mpv{position:relative;flex:none;min-height:440px;height:calc(100vh - 250px);border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b0908;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 .mpv.panning{cursor:grabbing}
 .mpv.ruler,.mpv.align{cursor:crosshair}
 @media(max-width:760px){.mpv{height:68vh;min-height:340px}.mppanel{position:fixed;left:8px;right:8px;top:auto;bottom:8px;width:auto!important;max-height:62vh;z-index:60}.mptool button{padding:0 10px}.mpname{display:none}}
@@ -3525,6 +3537,11 @@ html.mapmode #cmb .spempty{padding:14px}
 .mptk.sel .tkc{outline:3px solid #fff;outline-offset:2px}
 .mptk.enter{animation:tkIn .45s cubic-bezier(.2,1.4,.4,1)}
 @keyframes tkIn{from{transform:scale(0);opacity:0}}
+.mptk.tgt::after{content:"";position:absolute;inset:-12%;border:3px dashed #e05a3a;border-radius:50%;animation:tgSpin 6s linear infinite;pointer-events:none}
+@keyframes tgSpin{to{transform:rotate(360deg)}}
+.mptt{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:9;background:rgba(10,8,7,.9);border:1px solid #e05a3a;color:#ffd2c4;font:600 13px 'Noto Sans',sans-serif;padding:7px 14px;border-radius:999px;opacity:0;pointer-events:none;white-space:nowrap}
+.mptt.go{animation:ttIn 2.6s ease forwards}
+@keyframes ttIn{0%{opacity:0;transform:translate(-50%,8px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
 .mpruler{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
 .mprl{position:absolute;pointer-events:none;transform:translate(-50%,-140%);background:rgba(10,8,7,.88);color:#fff;font:700 13px 'Noto Sans',sans-serif;padding:4px 9px;border-radius:8px;border:1px solid #d9773f;white-space:nowrap;z-index:6}
 .mprl.over{border-color:#e05a3a;color:#ffb4a0}
@@ -3657,7 +3674,8 @@ function drawToks(){const g=G(),turn=window.GRIM&&GRIM.turnInfo?GRIM.turnInfo():
   const dead=!!(f&&(f.dead||(f.hp!=null&&f.hp<=0&&!f.ck)));const isTurn=!!(turn.on&&f&&((t.ck&&turn.turn==='pc-'+t.ck)||(t.fid&&turn.turn===t.fid)));
   const showHp=f&&f.mx&&(t.ck||f.ally||!f.sec||gm);const hpPct=showHp?Math.max(0,Math.min(100,Math.round((f.hp||0)/f.mx*100))):0;
   const mine=canMove(t);
-  el.className='mptk'+(mine?' mine':'')+(isTurn?' turn':'')+(t.hid?' hid':'')+(dead?' dead':'')+(sel===id?' sel':'')+(isNew&&!seen.has(id)&&!fitNext?' enter':'')+(dragId===id?' drag':'');
+  const isT=!!(window.GRIM_PRETGT&&((t.ck&&window.GRIM_PRETGT==='pc-'+t.ck)||(t.fid&&window.GRIM_PRETGT===t.fid)));
+  el.className='mptk'+(isT?' tgt':'')+(mine?' mine':'')+(isTurn?' turn':'')+(t.hid?' hid':'')+(dead?' dead':'')+(sel===id?' sel':'')+(isNew&&!seen.has(id)&&!fitNext?' enter':'')+(dragId===id?' drag':'');
   seen.add(id);
   if(dragId!==id){el.style.left=(g.ox+t.x*g.s)+'px';el.style.top=(g.oy+t.y*g.s)+'px'}
   el.style.width=el.style.height=(g.s*sz)+'px';el.style.setProperty('--tc',col);el.style.setProperty('--cs',(g.s*sz)+'px');
@@ -3684,7 +3702,7 @@ function drawScenes(){const el=$('mp-scenes');const gm=isGM();el.hidden=!gm;if(!
 
 /* ---------- cenas ---------- */
 function newScene(from){const id='s'+rid();const n=from?(SC[from].n||'Cena')+' (cópia)':'Cena '+(Object.keys(SC).length+1);
- const o=from?Object.assign({},SC[from],{n,o:Date.now(),t:Date.now()}):{n,o:Date.now(),g:Object.assign({},DEFG),w:2100,h:1400,t:Date.now()};
+ const o=from?Object.assign({},SC[from],{n,o:Date.now(),t:Date.now()}):{n,o:Date.now(),g:Object.assign({},DEFG),w:1400,h:980,t:Date.now()};
  setScene(id,o);
  if(from){const src=from===view?{tok:TOK,bg:BG}:null;(async()=>{let tk=src?src.tok:{},bg=src?src.bg:null;if(!src&&mode==='db'){try{const q=await db.doc('scenes/'+from).collection('tok').get();q.docs.forEach(d=>tk[d.id]=d.data())}catch(e){}try{const b=await db.doc('scenes/'+from+'/bg/img').get();bg=b.exists?b.data().img:null}catch(e){}}else if(!src){tk=(LOC.scenes[from]||{}).tok||{};bg=(LOC.scenes[from]||{}).bg||null}
   if(bg)await setBg(id,bg);for(const k in tk){const t=Object.assign({},tk[k]);delete t.fid;setTok('t'+rid(),t,id)}})()}
@@ -3755,8 +3773,9 @@ function drawRuler(r){RL=r;W.querySelectorAll('.mprl').forEach(x=>x.remove());if
 const speedOf=t=>{if(!t.ck)return 0;const sp=document.querySelector('#'+t.ck+' .stats .stat[data-st=spd] b');const v=sp&&parseFloat(sp.textContent.replace(',','.'));return v||9};
 
 /* ---------- seleção de token ---------- */
+function tgtToast(m){let o=W.querySelector('.mptt');if(!o){o=document.createElement('div');o.className='mptt';V.appendChild(o)}o.textContent=m;o.classList.remove('go');void o.offsetWidth;o.classList.add('go')}
 function placeSel(){const box=W.querySelector('.mpsel');if(!box)return;const t=TOK[sel];if(!t){box.remove();return}const g=G(),sz=t.sz||1;box.style.left=(PX+(g.ox+(t.x+sz/2)*g.s)*Z)+'px';box.style.top=(PY+(g.oy+t.y*g.s)*Z-8)+'px'}
-function select(id){sel=id;W.querySelectorAll('.mpsel').forEach(x=>x.remove());drawToks();const t=TOK[id];if(!t||!isGM())return;const f=fighterFor(t);
+function select(id){sel=id;W.querySelectorAll('.mpsel').forEach(x=>x.remove());const t=TOK[id];if(t&&!isGM()&&!canMove(t)){const f=fighterFor(t);const fid=t.ck?'pc-'+t.ck:t.fid;if(f&&fid&&window.GRIM&&GRIM.turnInfo&&GRIM.turnInfo().on){window.GRIM_PRETGT=window.GRIM_PRETGT===fid?null:fid;tgtToast(window.GRIM_PRETGT?`Alvo marcado: ${f.n}. Seus ataques vão direto nele.`:'Alvo desmarcado.')}}drawToks();if(!t||!isGM())return;const f=fighterFor(t);
  const b=document.createElement('div');b.className='mpsel';
  b.innerHTML=`<b>${esc((f&&f.n)||t.n||PCN[t.ck]||'')}</b><button type="button" data-ts="hid">${t.hid?'Revelar':'Ocultar'}</button><button type="button" data-ts="sz">Tamanho ${t.sz||1}×${t.sz||1}</button>${!t.ck&&!(f)?'<button type="button" data-ts="init">Pôr na iniciativa</button>':''}<button type="button" class="d" data-ts="rm">Tirar do mapa</button>`;
  V.appendChild(b);placeSel();
@@ -3864,7 +3883,7 @@ function onData(){const gm=isGM();let want;
  lastActive=want;
  if(want!==view){view=want;watchView()}else draw()}
 function sceneFx(n){if(RMQ.matches||!window.GRIM_GATE())return;const o=document.createElement('div');o.className='mpscene';o.innerHTML=`<div><small>Nova cena</small><b>${esc(n||'')}</b></div>`;document.body.appendChild(o);setTimeout(()=>o.remove(),2500)}
-let cT=null;document.addEventListener('grim-cmb',()=>{clearTimeout(cT);cT=setTimeout(()=>{if(view)drawToks();if(panel==='stock')drawStock()},60)});
+let cT=null,lastTurn=null;document.addEventListener('grim-cmb',()=>{{const tn=window.GRIM&&GRIM.turnInfo?GRIM.turnInfo().turn:null;if(tn!==lastTurn){lastTurn=tn;window.GRIM_PRETGT=null}}if(window.GRIM_PRETGT&&window.GRIM&&(!GRIM.turnInfo().on||!GRIM.fighterOf(window.GRIM_PRETGT)))window.GRIM_PRETGT=null;clearTimeout(cT);cT=setTimeout(()=>{if(view)drawToks();if(panel==='stock')drawStock()},60)});
 new MutationObserver(()=>{if(document.documentElement.classList.contains('mapmode')){if(fitNext||!STG.style.transform)requestAnimationFrame(()=>fit(false))}}).observe(document.documentElement,{attributes:true,attributeFilter:['class']});
 
 /* ---------- conexão ---------- */
@@ -3876,6 +3895,289 @@ draw();
  db.collection('scenes').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=Object.assign({},d.data()));SC=o;onData()},()=>{});
  db.collection('cron').onSnapshot(q=>{const o={};q.docs.forEach(d=>o[d.id]=d.data());CRON=o;if(panel==='stock')drawStock()},()=>{});
 })();
+})();
+</script>
+
+<style>
+/* ---------- Combate + Mapa unificados ---------- */
+#cmb .cbhead{display:none!important}
+.cbtop{position:sticky;top:64px;z-index:6;background:linear-gradient(180deg,rgba(26,16,13,.97),rgba(17,13,12,.94));border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+.cbtop .in{max-width:1600px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.cbtop .tt{display:flex;align-items:center;gap:10px;margin-right:4px}
+.cbtop .tt svg{width:30px;height:30px;color:var(--acc)}
+.cbtop .tt b{font:800 22px Cinzel,serif;color:var(--head);letter-spacing:.03em}
+.cbchip{display:inline-flex;align-items:center;gap:7px;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--pan);color:var(--dim);font:600 13px 'Noto Sans',sans-serif;white-space:nowrap}
+.cbchip b{color:var(--head);font:800 16px Cinzel,serif}
+.cbchip.turn{border-color:var(--acc);color:var(--ink)}
+.cbchip.turn img{width:24px;height:24px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:1.5px solid var(--acc)}
+.cbchip.off{opacity:.7}
+.cbchip[hidden]{display:none}
+html[data-c=cmb] .gdock{display:none}
+.cbview{display:inline-flex;padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--deep);margin-left:auto}
+.cbview a{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 14px;border-radius:999px;color:var(--dim);font:700 13px 'Noto Sans',sans-serif;text-decoration:none}
+.cbview a svg{width:16px;height:16px}
+.cbview a[aria-current=true]{background:var(--acc);color:var(--on)}
+.cbtop .cbsync{min-height:34px;box-sizing:border-box}
+@media(max-width:760px){.cbtop{top:57px}.cbtop .in{gap:8px;padding:8px 10px}.cbtop .tt b{font-size:18px}.cbtop .tt svg{width:24px;height:24px}.cbtop .cbsync{display:none}.cbview{margin-left:0;order:5;width:100%;justify-content:center}.cbview a{flex:1;justify-content:center}}
+#cmb .cbgrid.cbx{max-width:1600px!important;display:grid;grid-template-columns:300px minmax(0,1fr) 300px!important;grid-template-areas:"col spot feed" "col map feed";grid-template-rows:auto 1fr;gap:16px;padding:16px 16px 28px;align-items:start}
+html:not(.mapmode) #cmb .cbgrid.cbx{grid-template-areas:"col spot feed";grid-template-rows:auto}
+#cmb .cbgrid.cbx>.cbcol{grid-area:col;display:flex;flex-direction:column;gap:14px;min-width:0}
+#cmb .cbgrid.cbx>.cbspot{grid-area:spot;position:static!important;order:0}
+#cmb .cbgrid.cbx>.cbfeed{grid-area:feed;align-self:start;max-height:calc(100vh - 150px);overflow:auto;position:sticky;top:130px}
+#cmb .cbgrid.cbx>.mpwrap{grid-area:map}
+html.mapmode.cb-off #cmb .cbgrid.cbx{grid-template-areas:"col map feed" "col map feed"}
+html.cb-off:not(.mapmode) #cmb .cbgrid.cbx{display:none}
+@media(max-width:1180px){#cmb .cbgrid.cbx{grid-template-columns:minmax(0,1fr) 300px!important;grid-template-areas:"spot spot" "map map" "col feed"}html:not(.mapmode) #cmb .cbgrid.cbx{grid-template-areas:"spot spot" "col feed"}html.mapmode.cb-off #cmb .cbgrid.cbx{grid-template-areas:"map map" "col feed"}#cmb .cbgrid.cbx>.cbfeed{position:static;max-height:none}}
+@media(max-width:760px){#cmb .cbgrid.cbx{grid-template-columns:1fr!important;grid-template-areas:"spot" "map" "col" "feed";padding:10px 8px 24px}html:not(.mapmode) #cmb .cbgrid.cbx{grid-template-areas:"spot" "col" "feed"}html.mapmode.cb-off #cmb .cbgrid.cbx{grid-template-areas:"map" "col" "feed"}}
+/* painel de testes */
+.cbtests{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:14px;display:grid;gap:12px}
+.cbtests h2{margin:0;display:flex;align-items:center;gap:8px;font:800 17px Cinzel,serif;color:var(--head)}
+.cbtests h2 img{width:28px;height:28px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:1.5px solid var(--acc)}
+.cbtests h2 small{margin-left:auto;font:600 11px 'Noto Sans',sans-serif;color:var(--dim);text-transform:uppercase;letter-spacing:.06em}
+.tsmode{display:grid;grid-template-columns:repeat(3,1fr);padding:3px;border-radius:999px;border:1px solid var(--line);background:var(--deep)}
+.tsmode button{min-height:32px;border:0;border-radius:999px;background:none;color:var(--dim);font:700 12.5px 'Noto Sans',sans-serif;cursor:pointer}
+.tsmode button[aria-pressed=true]{background:var(--acc);color:var(--on)}
+.tsmode button[data-tm=dis][aria-pressed=true]{background:var(--dmg)}
+.tsds{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--pan2);display:grid;gap:8px}
+.tsds.danger{border-color:var(--dmg);box-shadow:0 0 0 1px var(--dmgbd),0 0 24px rgba(232,138,114,.18);animation:dsPulse 2s ease-in-out infinite}
+@keyframes dsPulse{50%{box-shadow:0 0 0 1px var(--dmg),0 0 30px rgba(232,138,114,.35)}}
+.tsds .top{display:flex;align-items:center;gap:10px}
+.tsds .top b{font:800 14px Cinzel,serif;color:var(--head);flex:1}
+.tsds .pp{display:flex;gap:4px;align-items:center;font-size:11px;color:var(--dim)}
+.tsds .pp i{width:12px;height:12px;border-radius:50%;border:1.5px solid #6fbf73}
+.tsds .pp i.on{background:#6fbf73}
+.tsds .pp.f i{border-color:var(--dmg)}.tsds .pp.f i.on{background:var(--dmg)}
+.tsds .row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.tsds .btn{min-height:38px}
+.tsds .st{font-size:12.5px;color:var(--dim)}
+.tstabs{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;border-bottom:1px solid var(--line)}
+.tstabs button{min-height:36px;border:0;border-bottom:2px solid transparent;background:none;color:var(--dim);font:700 13px 'Noto Sans',sans-serif;cursor:pointer;margin-bottom:-1px}
+.tstabs button[aria-selected=true]{color:var(--head);border-bottom-color:var(--acc)}
+.tsgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.tsgrid.sk{grid-template-columns:1fr 1fr}
+.tsb{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--pan2);color:var(--ink);font:600 12.5px 'Noto Sans',sans-serif;cursor:pointer;text-align:left;transition:border-color .2s,transform .15s}
+.tsb:hover{border-color:var(--acc)}
+.tsb:active{transform:scale(.97)}
+.tsb span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tsb b{font:800 14px 'Noto Sans',sans-serif;color:var(--head);font-variant-numeric:tabular-nums}
+.tsb.pr{border-color:var(--acc2)}
+.tsb.pr span::before{content:"●";color:var(--acc);font-size:8px;margin-right:5px;vertical-align:2px}
+.tsb.dis b::after{content:"↓";color:var(--dmg);margin-left:2px;font-size:11px}
+.tsres{min-height:58px;border-radius:12px;border:1px dashed var(--line);display:flex;align-items:center;gap:12px;padding:8px 12px;color:var(--dim);font-size:13px}
+.tsres b{font:800 30px Cinzel,serif;color:var(--head);min-width:44px;text-align:center}
+.tsres.crit b{color:#6fbf73}.tsres.fumble b{color:var(--dmg)}
+.tsres.pop b{animation:popIn .45s cubic-bezier(.2,1.5,.4,1)}
+.tsres div{min-width:0}
+.tsres strong{display:block;color:var(--ink);font-size:14px}
+.tsnote{margin:0;font-size:12px;color:var(--dim);line-height:1.45}
+.tsgm label{display:grid;gap:4px;font-size:12.5px;color:var(--dim)}
+.tsgm .row{display:flex;gap:8px}
+.tsgm input{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--deep);color:var(--ink);padding:0 10px;font:14px 'Noto Sans',sans-serif;min-width:0}
+.tsgm input[type=number]{width:80px}
+.tsgm input[type=text]{flex:1}
+</style>
+<script>
+(()=>{
+const M=document.getElementById('cmb');if(!M)return;
+const $=id=>document.getElementById(id);
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const PCN={sol:'Solan',ela:'Elandril',ves:'Vesshira'},PCI={sol:'solan.webp',ela:'elandril.webp',ves:'vesshira.webp'};
+const SW='<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M8 8l24 24M40 8L16 32M28 36l8-8M12 28l8 8M6 42l6-6M42 42l-6-6"/></svg>';
+const ICMAP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg>';
+const ICLIST='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>';
+/* barra do topo */
+const top=document.createElement('div');top.className='cbtop';
+top.innerHTML=`<div class="in"><span class="tt">${SW}<b>Combate</b></span><span class="cbchip" id="cbx-rnd">Rodada <b>–</b></span><span class="cbchip turn" id="cbx-turn" hidden></span><span class="cbview" role="group" aria-label="Visualização"><a href="#mapa" data-v="mapa">${ICMAP}Mapa</a><a href="#combate" data-v="lista">${ICLIST}Painel</a></span></div>`;
+M.insertBefore(top,M.querySelector('.cbhead'));
+top.querySelector('.in').appendChild($('cb-sync'));
+const G=M.querySelector('.cbgrid');G.classList.add('cbx');
+const col=document.createElement('div');col.className='cbcol';G.insertBefore(col,G.firstChild);col.appendChild(G.querySelector('.cbpanel'));
+const T=document.createElement('section');T.className='cbtests';T.setAttribute('aria-label','Testes');col.appendChild(T);
+/* preferência de visualização */
+const PK='grim-cbview';const pref=()=>{try{return localStorage.getItem(PK)||'mapa'}catch(e){return 'mapa'}};
+const setPref=v=>{try{localStorage.setItem(PK,v)}catch(e){}};
+function syncView(){const mm=location.hash==='#mapa';if(location.hash==='#mapa')setPref('mapa');else if(location.hash==='#combate')setPref('lista');top.querySelectorAll('[data-v]').forEach(a=>a.setAttribute('aria-current',String((a.dataset.v==='mapa')===mm)))}
+addEventListener('hashchange',syncView);syncView();
+document.querySelectorAll('nav a[href="#combate"]').forEach(a=>a.addEventListener('click',e=>{if(pref()==='mapa'&&location.hash!=='#mapa'){e.preventDefault();location.hash='#mapa'}}));
+if(location.hash==='#combate'&&pref()==='mapa'&&!sessionStorage.getItem('grim-cbv-seen')){}
+/* rodada e vez, espelhados do painel */
+const rnd=$('cbx-rnd'),turn=$('cbx-turn');
+function syncTop(){const ti=window.GRIM&&GRIM.turnInfo?GRIM.turnInfo():{};rnd.classList.toggle('off',!ti.on);rnd.innerHTML=ti.on?`Rodada <b>${ti.round||1}</b>`:'Sem combate';
+ const f=ti.on&&ti.turn&&GRIM.fighterOf?GRIM.fighterOf(ti.turn):null;turn.hidden=!f;if(f){const img=f.ck?PCI[f.ck]:(f.img||'');turn.innerHTML=`${img?`<img src="${esc(img)}" alt="">`:''}Vez de <b style="font:700 13px 'Noto Sans',sans-serif">${esc(f.n||'')}</b>`}}
+document.addEventListener('grim-cmb',syncTop);setTimeout(syncTop,800);
+/* ---------- testes ---------- */
+let tab='sv',mode='n',last=null;
+const modOf=v=>Math.floor((v-10)/2);const sg=n=>(n>=0?'+':'')+n;const num=s=>parseInt(String(s).replace('−','-'),10)||0;
+const r20=()=>1+Math.floor(Math.random()*20);
+const ATR={'Força':'For','Destreza':'Des','Constituição':'Con','Inteligência':'Int','Sabedoria':'Sab','Carisma':'Car'};
+function me(){const m=window.GRIM_ME;return m==='sol'||m==='ela'||m==='ves'?m:null}
+function data(){const k=me();const G2=k&&window.GRIMSHEET&&GRIMSHEET[k];return G2?Object.assign({k},G2()):null}
+function draw(){const d=data();
+ if(!d){T.innerHTML=`<h2>Rolagem rápida <small>Mestre</small></h2><div class="tsgm"><label>O que rolar<input type="text" class="gq-n" placeholder="Teste de Percepção do goblin" maxlength="60"></label><div class="row"><input type="number" class="gq-m" value="0" aria-label="Modificador"><button type="button" class="btn gold" data-ts="gm" style="flex:1">Rolar d20</button></div><label class="chk" style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" class="gq-s"> Rolagem secreta (só você vê)</label></div>${modeHtml()}<div class="tsres" id="ts-res">${resHtml()}</div>`;return}
+ const S=d.S,sh=d.sh,k=d.k;const exh=S.exh||0,pois=(S.cond||[]).includes('envenenado');const bless=!!(S.tg&&S.tg.bless);
+ const down=S.hp<=0;const ds=S.ds||{s:[],f:[]};const ns=ds.s.filter(Boolean).length,nf=ds.f.filter(Boolean).length;
+ const disChk=exh>=1||pois,disSv=exh>=3;
+ const sv=sh.saves.map(([n,v,p])=>`<button type="button" class="tsb${p?' pr':''}${disSv?' dis':''}" data-ts="sv" data-n="${esc(n)}" data-m="${num(v)}"><span>${esc(ATR[n]||n)}</span><b>${sg(num(v))}</b></button>`).join('');
+ const sk=sh.skills.map(([n,v,p])=>{const nm=n.replace(/\s*\(.*$/,'');const dis=disChk||/†/.test(n);return `<button type="button" class="tsb${p?' pr':''}${dis?' dis':''}" data-ts="sk" data-n="${esc(nm)}" data-m="${num(v)}" ${/†/.test(n)?'data-armor="1"':''}><span>${esc(nm)}</span><b>${sg(num(v))}</b></button>`}).join('');
+ const at=sh.attrs.map(([n,v])=>`<button type="button" class="tsb${disChk?' dis':''}" data-ts="at" data-n="${esc(n)}" data-m="${modOf(v)}"><span>${esc(ATR[n]||n)}</span><b>${sg(modOf(v))}</b></button>`).join('');
+ const notes=[];if(bless)notes.push('Bênção ativa: +1d4 nas resistências (somado sozinho).');if(exh>=1)notes.push(`Exaustão ${exh}: desvantagem em testes de atributo${exh>=3?' e de resistência':''}.`);if(pois)notes.push('Envenenado: desvantagem em testes de atributo.');
+ T.innerHTML=`<h2><img src="${PCI[k]}" alt="">Testes <small>${PCN[k]}</small></h2>
+ <div class="tsds${down&&nf<3&&ns<3?' danger':''}"><div class="top"><b>Teste contra a morte</b><span class="pp" title="Sucessos">${[0,1,2].map(i=>`<i class="${i<ns?'on':''}"></i>`).join('')}</span><span class="pp f" title="Fracassos">${[0,1,2].map(i=>`<i class="${i<nf?'on':''}"></i>`).join('')}</span></div><div class="row"><span class="st">${ns>=3?'Estável.':nf>=3?'Morto.':down?'Caído: role no início do seu turno.':'Só quando estiver com 0 PV.'}</span><button type="button" class="btn${down?' gold':''}" data-ts="ds" ${ns>=3||nf>=3?'disabled':''}>Rolar d20</button></div></div>
+ ${modeHtml()}
+ <div class="tstabs" role="tablist"><button type="button" role="tab" data-tt="sv" aria-selected="${tab==='sv'}">Resistências</button><button type="button" role="tab" data-tt="sk" aria-selected="${tab==='sk'}">Perícias</button><button type="button" role="tab" data-tt="at" aria-selected="${tab==='at'}">Atributos</button></div>
+ <div class="tsgrid${tab==='sk'?' sk':''}">${tab==='sv'?sv:tab==='sk'?sk:at}</div>
+ <div class="tsres" id="ts-res">${resHtml()}</div>
+ ${notes.length?`<p class="tsnote">${notes.map(esc).join('<br>')}</p>`:''}`}
+const modeHtml=()=>`<div class="tsmode" role="group" aria-label="Vantagem"><button type="button" data-tm="n" aria-pressed="${mode==='n'}">Normal</button><button type="button" data-tm="adv" aria-pressed="${mode==='adv'}">Vantagem</button><button type="button" data-tm="dis" aria-pressed="${mode==='dis'}">Desvantagem</button></div>`;
+const resHtml=()=>last?`<b>${last.tot}</b><div><strong>${esc(last.n)}</strong>${esc(last.det)}</div>`:'<span>Escolha um teste. O resultado vai para as rolagens da mesa.</span>';
+function roll(n,m,forceDis,extra){let md=mode;if(forceDis)md=md==='adv'?'n':'dis';const a=r20(),b=r20();const d=md==='adv'?Math.max(a,b):md==='dis'?Math.min(a,b):a;let tot=d+m,det=`d20 ${md==='n'?d:`${d} (${a} e ${b}, ${md==='adv'?'vantagem':'desvantagem'})`}${m?` ${m>0?'+':'−'} ${Math.abs(m)}`:''}`;
+ if(extra){const x=1+Math.floor(Math.random()*4);tot+=x;det+=` + ${x} (Bênção)`}return{d,tot,det}}
+function show(n,r,cls){last={n,tot:r.tot,det:r.det};const box=$('ts-res');if(!box)return;box.className='tsres pop '+(cls||'');box.innerHTML=resHtml();setTimeout(()=>box.classList.remove('pop'),500)}
+T.addEventListener('click',e=>{const tm=e.target.closest('[data-tm]');if(tm){mode=tm.dataset.tm;draw();return}
+ const tt=e.target.closest('[data-tt]');if(tt){tab=tt.dataset.tt;draw();return}
+ const b=e.target.closest('[data-ts]');if(!b)return;const kind=b.dataset.ts;const d=data();
+ if(kind==='gm'){const n=(T.querySelector('.gq-n').value||'').trim()||'Teste',m=+T.querySelector('.gq-m').value||0,sec=T.querySelector('.gq-s').checked;const r=roll(n,m);show(n,r,r.d===20?'crit':r.d===1?'fumble':'');if(window.GRIM&&GRIM.feed)GRIM.feed('npc',n,r.tot,r.det,{kind:'dice',sec});return}
+ if(!d)return;const k=d.k;const S=d.S,exh=S.exh||0,pois=(S.cond||[]).includes('envenenado');
+ if(kind==='ds'){const v=r20();const API=window.GRIMAPI&&GRIMAPI[k];if(API&&API.ds)API.ds(v);const txt=v===20?'20 natural: recupera 1 PV!':v===1?'1 natural: dois fracassos':v>=10?'Sucesso':'Fracasso';show('Teste contra a morte',{tot:v,det:`d20 ${v} · ${txt}`},v>=10?'crit':'fumble');if(window.GRIM&&GRIM.feed)GRIM.feed(k,'Teste contra a morte',v,txt,{kind:'dice',neg:v<10?'FRACASSO':null});setTimeout(draw,200);return}
+ const n=b.dataset.n,m=+b.dataset.m;let label,forceDis=false,extra=false;
+ if(kind==='sv'){label='Resistência de '+n;forceDis=exh>=3;extra=!!(S.tg&&S.tg.bless)}else if(kind==='sk'){label='Teste de '+n;forceDis=exh>=1||pois||!!b.dataset.armor}else{label='Teste de '+n;forceDis=exh>=1||pois}
+ const r=roll(label,m,forceDis,extra);show(label,r,r.d===20?'crit':r.d===1?'fumble':'');
+ if(window.GRIM&&GRIM.feed)GRIM.feed(k,label,r.tot,r.det,{kind:'dice'})});
+let dT=null;const later=()=>{clearTimeout(dT);dT=setTimeout(()=>{if(!T.contains(document.activeElement)||document.activeElement.tagName==='BUTTON')draw()},120)};
+document.addEventListener('grim-sheet',e=>{if(e.detail===me())later()});
+document.addEventListener('grim-ready',draw);setTimeout(draw,600);
+})();
+</script>
+
+<style>
+html[data-c=cad] #cad{display:block}
+html[data-c=cad] body{background:#1a120c}
+html[data-c=cad] nav{background:rgba(26,18,12,.94);border-color:#4a3522}
+html[data-c=cad] nav a{color:#b8a284}
+html[data-c=cad] nav a[href="#cadernos"]{color:#f0c987}
+.cad{--ink:#2b2118;min-height:100vh;color:#efe3cf;background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(255,190,110,.18),transparent 70%),repeating-linear-gradient(92deg,#24170e 0 14px,#2a1b10 14px 22px,#21150c 22px 40px),#1f140c;padding:26px 14px 60px}
+.cadhead{max-width:1180px;margin:0 auto 18px;display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.cadhead h1{margin:0;font:800 clamp(30px,5vw,46px) Cinzel,serif;color:#f6e3c2;letter-spacing:.03em}
+.cadhead p{margin:4px 0 0;font:italic 18px 'IM Fell English',Georgia,serif;color:#cdb594}
+.cadhead .st{margin-left:auto;font-size:13px;color:#cdb594;border:1px solid #5a4230;border-radius:999px;padding:6px 12px}
+.cadwho{max-width:1180px;margin:0 auto 14px;color:#cdb594;font-size:14px}
+.book{--cover:#2a1838;--cover2:#140b1c;--trim:#c9a24e;--inkc:#2d1a46;--hand:'Caveat',cursive;--hsz:27px;--lh:34px;max-width:1180px;margin:0 auto;position:relative;perspective:2200px}
+.book.c-sol{--cover:#24152f;--cover2:#0f0815;--trim:#c6a15b;--inkc:#3a1f5a;--hand:'Caveat',cursive;--hsz:28px}
+.book.c-ela{--cover:#1d3654;--cover2:#0e1c2e;--trim:#d8c28a;--inkc:#1d3a66;--hand:'Kalam',cursive;--hsz:21px}
+.book.c-ves{--cover:#16203d;--cover2:#0a0f20;--trim:#d4b062;--inkc:#1f4a3a;--hand:'Shadows Into Light Two',cursive;--hsz:23px}
+.book.c-gm{--cover:#4a2a17;--cover2:#24130a;--trim:#e0b46a;--inkc:#4a2a12;--hand:'Caveat',cursive;--hsz:28px}
+.spread{position:relative;display:grid;grid-template-columns:minmax(260px,.8fr) minmax(0,1.4fr);border-radius:10px 14px 14px 10px;background:linear-gradient(90deg,var(--cover2),var(--cover));padding:14px;box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 2px rgba(0,0,0,.4),inset 0 0 0 4px color-mix(in srgb,var(--trim) 35%,transparent)}
+.pg{position:relative;background:#f7efdc;background-image:radial-gradient(ellipse at 30% 10%,rgba(255,255,255,.65),transparent 60%),radial-gradient(ellipse at 90% 100%,rgba(160,120,70,.18),transparent 60%);color:var(--ink);min-height:640px;box-shadow:inset 0 0 40px rgba(120,80,40,.15)}
+.pg.l{border-radius:6px 0 0 6px;box-shadow:inset -18px 0 30px -18px rgba(80,50,20,.45),inset 0 0 40px rgba(120,80,40,.12);padding:26px 22px 22px}
+.pg.r{border-radius:0 6px 6px 0;box-shadow:inset 18px 0 30px -18px rgba(80,50,20,.45),inset 0 0 40px rgba(120,80,40,.12);padding:26px 28px 22px 46px;display:flex;flex-direction:column}
+.pg.r::before{content:"";position:absolute;top:0;bottom:0;left:34px;width:2px;background:rgba(200,80,70,.35)}
+.idx h2{margin:0 0 4px;font:800 22px Cinzel,serif;color:#3a2a18;display:flex;align-items:center;gap:10px}
+.idx h2 img{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 15%;border:2px solid var(--trim)}
+.idx .sub{margin:0 0 14px;font:italic 15px 'IM Fell English',Georgia,serif;color:#7a6448}
+.idx .new{width:100%;min-height:42px;border-radius:10px;border:1.5px dashed #a68b62;background:rgba(255,255,255,.4);color:#5a4026;font:700 14px 'Noto Sans',sans-serif;cursor:pointer;margin-bottom:12px}
+.idx .new:hover{background:rgba(255,255,255,.7)}
+.idx .q{width:100%;box-sizing:border-box;min-height:38px;border-radius:10px;border:1px solid #cdb994;background:rgba(255,255,255,.55);color:#3a2a18;padding:0 12px;font:14px 'Noto Sans',sans-serif;margin-bottom:10px}
+.plist{list-style:none;margin:0;padding:0;display:grid;gap:2px;max-height:470px;overflow:auto}
+.plist button{width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:8px 10px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer;color:#3a2a18}
+.plist button:hover{background:rgba(150,110,60,.12)}
+.plist button[aria-current=true]{background:rgba(150,110,60,.22)}
+.plist b{font:var(--hsz)/1.1 var(--hand);font-size:calc(var(--hsz) * .85);color:var(--inkc);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plist small{font:12px 'Noto Sans',sans-serif;color:#8a7458;white-space:nowrap}
+.pnone{font:italic 16px 'IM Fell English',Georgia,serif;color:#8a7458;padding:10px}
+.ptop{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ptitle{flex:1;min-width:0;border:0;background:none;color:var(--inkc);font:var(--hsz) var(--hand);font-size:calc(var(--hsz) * 1.35);padding:2px 0;border-bottom:1.5px solid rgba(120,90,50,.35)}
+.ptitle:focus{outline:none;border-bottom-color:var(--trim)}
+.pdate{font:italic 14px 'IM Fell English',Georgia,serif;color:#8a7458;white-space:nowrap}
+.pbody{flex:1;width:100%;box-sizing:border-box;min-height:460px;resize:none;border:0;background:transparent;color:var(--inkc);font:var(--hsz)/var(--lh) var(--hand);padding:0;margin-top:6px;background-image:repeating-linear-gradient(transparent 0 calc(var(--lh) - 1px),rgba(70,110,160,.28) calc(var(--lh) - 1px) var(--lh));background-attachment:local;outline:none}
+.pfoot{display:flex;align-items:center;gap:10px;margin-top:10px;font:13px 'Noto Sans',sans-serif;color:#8a7458}
+.pfoot .sp{flex:1}
+.pfoot button{min-height:34px;padding:0 12px;border-radius:999px;border:1px solid #cdb994;background:rgba(255,255,255,.5);color:#5a4026;font:600 13px 'Noto Sans',sans-serif;cursor:pointer}
+.pfoot button.d{color:#9a3b22;border-color:#e0b4a4}
+.pfoot button.d.armed{background:#9a3b22;color:#fff;border-color:#9a3b22}
+.pempty{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;color:#8a7458;font:italic 19px 'IM Fell English',Georgia,serif}
+.pempty b{font:var(--hsz) var(--hand);font-size:calc(var(--hsz) * 1.3);color:var(--inkc);font-style:normal}
+.ribbon{position:absolute;top:-6px;right:18px;width:22px;height:110px;background:linear-gradient(90deg,color-mix(in srgb,var(--trim) 80%,#000),var(--trim));clip-path:polygon(0 0,100% 0,100% 100%,50% 86%,0 100%);box-shadow:0 4px 8px rgba(0,0,0,.4);z-index:3}
+.cover{position:absolute;inset:0;z-index:5;border-radius:10px 14px 14px 10px;background:linear-gradient(135deg,var(--cover),var(--cover2));box-shadow:inset 0 0 0 3px rgba(0,0,0,.35),inset 0 0 0 7px color-mix(in srgb,var(--trim) 55%,transparent),0 30px 70px rgba(0,0,0,.6);transform-origin:left center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--trim);cursor:pointer;backface-visibility:hidden}
+.cover .sig{width:120px;height:120px}
+.cover b{font:800 clamp(26px,4vw,40px) Cinzel,serif;letter-spacing:.08em;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.cover span{font:italic 17px 'IM Fell English',Georgia,serif;opacity:.85}
+.cover small{font:700 12px 'Noto Sans',sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-top:10px}
+.cover.open{animation:cvOpen 1.1s cubic-bezier(.6,0,.3,1) forwards;pointer-events:none}
+@keyframes cvOpen{to{transform:rotateY(-165deg);opacity:0}}
+.pg.r.flip{animation:pgFlip .45s ease}
+@keyframes pgFlip{0%{opacity:.2;transform:translateX(18px)}100%{opacity:1;transform:none}}
+.cadnone{max-width:620px;margin:60px auto;text-align:center;font:italic 20px 'IM Fell English',Georgia,serif;color:#cdb594}
+.cadnone b{display:block;font:800 26px Cinzel,serif;color:#f6e3c2;font-style:normal;margin-bottom:8px}
+.cadmob{display:none}
+@media(max-width:820px){.spread{grid-template-columns:1fr;padding:8px}.pg.l{display:none;border-radius:6px}.spread.list .pg.l{display:block}.spread.list .pg.r{display:none}.pg.r{border-radius:6px;padding:20px 16px 18px 38px;min-height:70vh}.pg.r::before{left:26px}.cadmob{display:inline-flex}.ribbon{right:30px}}
+@media print{.cad{background:#fff}}
+</style>
+<main id="cad" class="tab cad" aria-label="Cadernos">
+ <div class="cadhead"><div><h1>Cadernos</h1><p>O que cada um guarda para si.</p></div><span class="st" id="cad-st">Só você lê o seu caderno.</span></div>
+ <div id="cad-root"></div>
+</main>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);const ROOT=$('cad-root');if(!ROOT)return;
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const RMQ=matchMedia('(prefers-reduced-motion: reduce)');
+const WHO={sol:{n:'Solan',img:'solan.webp',t:'Grimório pessoal',s:'Tinta violeta, palavras que o patrono não precisa ler.',sig:'<svg class="sig" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M10 50s16-24 40-24 40 24 40 24-16 24-40 24S10 50 10 50z"/><circle cx="50" cy="50" r="12" fill="currentColor"/><path d="M50 8v12M50 80v12"/></svg>'},
+ ela:{n:'Elandril',img:'elandril.webp',t:'Livro de anotações',s:'Tudo merece ser guardado com cuidado.',sig:'<svg class="sig" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M50 14c5 8 5 13 0 18-5-5-5-10 0-18z" fill="currentColor"/><rect x="44" y="34" width="12" height="22" rx="2"/><path d="M14 62c12-6 24-6 36 2 12-8 24-8 36-2v22c-12-6-24-6-36 2-12-8-24-8-36-2z"/></svg>'},
+ ves:{n:'Vesshira',img:'vesshira.webp',t:'Diário de juramento',s:'Nomes, promessas e o que Aldric diria.',sig:'<svg class="sig" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><circle cx="50" cy="50" r="30"/><path d="M50 26v44M34 38h32M34 38l-8 16h16zM66 38l-8 16h16z"/><path d="M50 4v10M50 86v10M4 50h10M86 50h10"/></svg>'},
+ gm:{n:'Mestre',img:'',t:'Caderno do Mestre',s:'Segredos, ganchos e o que vem a seguir.',sig:'<svg class="sig" viewBox="0 0 100 100" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 80l40-60 20 20-60 40z"/><path d="M60 20l8-8 20 20-8 8M20 80l-6 8 8-6"/></svg>'}};
+let db=null,mode='local',MY='local',col=null,PAGES={},cur=null,un=null,saveT=null,dirty=false,booted=false;
+const who=()=>{const m=window.GRIM_ME;return WHO[m]?m:null};
+const LK=k=>'grim-caderno-'+k;
+function loadLocal(k){try{return JSON.parse(localStorage.getItem(LK(k))||'{}')}catch(e){return{}}}
+function saveLocal(k){try{localStorage.setItem(LK(k),JSON.stringify(PAGES))}catch(e){}}
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmt=t=>{try{return new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short',year:'numeric'})}catch(e){return ''}};
+let q='',coverP=false;const PEND=new Set();
+function list(){return Object.entries(PAGES).filter(([,p])=>p&&!p.del).sort((a,b)=>(b[1].at||0)-(a[1].at||0))}
+function render(open){const k=who();
+ if(!k){ROOT.innerHTML='<div class="cadnone"><b>Nenhum caderno aberto</b>Escolha o seu personagem (no retrato lá em cima) para abrir o seu caderno.</div>';return}
+ const W=WHO[k];const L=list().filter(([,p])=>!q||((p.t||'')+' '+(p.b||'')).toLowerCase().includes(q.toLowerCase()));
+ if(cur&&!PAGES[cur])cur=null;if(!cur&&L.length)cur=L[0][0];const p=cur?PAGES[cur]:null;
+ if(open&&!sessionStorage.getItem('grim-cad-open-'+k))coverP=true;const firstOpen=coverP;
+ ROOT.innerHTML=`<div class="book c-${k}"><div class="spread" id="cad-spread"><span class="ribbon" aria-hidden="true"></span>
+  <div class="pg l"><div class="idx"><h2>${W.img?`<img src="${W.img}" alt="">`:''}${esc(W.t)}</h2><p class="sub">${esc(W.n)} · ${list().length} ${list().length===1?'página':'páginas'}</p>
+   <button type="button" class="new" data-cad="new">+ Nova página</button>
+   ${list().length>4?`<input type="search" class="q" placeholder="Procurar nas páginas" value="${esc(q)}" aria-label="Procurar nas páginas">`:''}
+   <ul class="plist">${L.map(([id,pg])=>`<li><button type="button" data-pid="${id}" aria-current="${id===cur}"><b>${esc(pg.t||'Sem título')}</b><small>${fmt(pg.at)}</small></button></li>`).join('')||'<li class="pnone">Nenhuma página ainda.</li>'}</ul></div></div>
+  <div class="pg r" id="cad-r">${p?`<div class="ptop"><button type="button" class="cadmob pfoot" data-cad="list" style="margin:0;border:0;background:none;color:#8a7458;font:700 13px 'Noto Sans',sans-serif;cursor:pointer">‹ Páginas</button><input class="ptitle" id="cad-t" maxlength="80" placeholder="Título da página" value="${esc(p.t||'')}" aria-label="Título da página"><span class="pdate">${fmt(p.c||p.at)}</span></div>
+   <textarea class="pbody" id="cad-b" placeholder="Escreva aqui…" aria-label="Texto da página">${esc(p.b||'')}</textarea>
+   <div class="pfoot"><span id="cad-sv">${mode==='db'?'Guardado no seu caderno.':'Guardado neste aparelho.'}</span><span class="sp"></span><button type="button" class="d" data-cad="del">Arrancar página</button></div>`
+   :`<div class="pempty"><b>Página em branco</b>Comece um registro: um nome, uma pista, uma promessa.<button type="button" class="btn gold" data-cad="new" style="font-style:normal">Escrever a primeira página</button><button type="button" class="cadmob" data-cad="list" style="border:0;background:none;color:#8a7458;cursor:pointer;font:700 13px 'Noto Sans',sans-serif">‹ Páginas</button></div>`}</div>
+ </div>${firstOpen?`<div class="cover" id="cad-cover" role="button" tabindex="0" aria-label="Abrir o caderno">${W.sig}<b>${esc(W.n)}</b><span>${esc(W.s)}</span><small>Toque para abrir</small></div>`:''}</div>`;
+ const cv=$('cad-cover');if(cv){const op=()=>{coverP=false;try{sessionStorage.setItem('grim-cad-open-'+k,'1')}catch(e){}if(RMQ.matches)cv.remove();else{cv.classList.add('open');setTimeout(()=>cv.remove(),1150)}};cv.addEventListener('click',op);cv.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();op()}})}
+ const t=$('cad-t'),b=$('cad-b');if(t&&b){const ch=()=>{dirty=true;PAGES[cur]=Object.assign({},PAGES[cur],{t:t.value,b:b.value,at:Date.now()});$('cad-sv').textContent='Escrevendo…';clearTimeout(saveT);saveT=setTimeout(flush,700)};t.addEventListener('input',ch);b.addEventListener('input',ch)}
+ const qs=ROOT.querySelector('.q');if(qs)qs.addEventListener('input',e=>{q=e.target.value;const pos=e.target.selectionStart;render();const n=ROOT.querySelector('.q');if(n){n.focus();n.setSelectionRange(pos,pos)}})}
+function flush(){const id=cur;const p=PAGES[id];if(!p)return;dirty=false;PEND.add(id);const k=who();
+ if(mode==='db'&&col){col.doc(id).set(p).then(()=>{const s=$('cad-sv');if(s)s.textContent='Guardado no seu caderno.'}).catch(()=>{saveLocal(k);const s=$('cad-sv');if(s)s.textContent='Guardado neste aparelho.'})}
+ else{saveLocal(k);const s=$('cad-sv');if(s)s.textContent='Guardado neste aparelho.'}
+ const li=ROOT.querySelector(`[data-pid="${id}"] b`);if(li)li.textContent=p.t||'Sem título'}
+ROOT.addEventListener('click',e=>{const a=e.target.closest('[data-cad]'),pp=e.target.closest('[data-pid]');
+ if(pp){if(dirty)flush();cur=pp.dataset.pid;render();const r=$('cad-r');if(r&&!RMQ.matches){r.classList.add('flip')}const sp=$('cad-spread');if(sp)sp.classList.remove('list');return}
+ if(!a)return;const act=a.dataset.cad;
+ if(act==='new'){if(dirty)flush();const id='p'+rid();PAGES[id]={t:'',b:'',c:Date.now(),at:Date.now()};cur=id;flushNew(id);render();const sp=$('cad-spread');if(sp)sp.classList.remove('list');setTimeout(()=>{const t=$('cad-t');t&&t.focus()},60);return}
+ if(act==='list'){const sp=$('cad-spread');if(sp)sp.classList.add('list');return}
+ if(act==='del'){if(!a.classList.contains('armed')){a.classList.add('armed');a.textContent='Arrancar mesmo?';setTimeout(()=>{if(a.isConnected){a.classList.remove('armed');a.textContent='Arrancar página'}},4000);return}
+  const id=cur;delete PAGES[id];PEND.delete(id);cur=null;if(mode==='db'&&col)col.doc(id).delete().catch(()=>{});else saveLocal(who());render()}});
+function flushNew(id){PEND.add(id);const p=PAGES[id];if(mode==='db'&&col)col.doc(id).set(p).catch(()=>{});else saveLocal(who())}
+async function boot(){const k=who();if(!k){render();return}
+ const cx=await (window.GRIM_CTX||Promise.resolve(null));
+ if(cx&&cx.db){db=cx.db;mode='db';MY=cx.id||'local';col=db.doc('data/users/'+MY+'/caderno-'+k).collection('pg');
+  if(un){try{un()}catch(e){}}let first=true;
+  un=col.onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());
+   if(first){first=false;if(!s.docs.length&&!(s.metadata&&s.metadata.fromCache)){importOld(k,cx)}}
+   for(const id of [...PEND]){if(o[id])PEND.delete(id);else if(PAGES[id])o[id]=PAGES[id]}if(dirty&&cur&&PAGES[cur])o[cur]=PAGES[cur];PAGES=o;if(document.documentElement.dataset.c==='cad'&&!dirty&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#cad-r')))render()},()=>{mode='local';PAGES=loadLocal(k);render()})}
+ else{PAGES=loadLocal(k);if(!Object.keys(PAGES).length)importOld(k,null);render()}}
+async function importOld(k,cx){let txt='';try{if(cx&&cx.db&&WHO[k]&&k!=='gm'){const s=await cx.db.doc('data/users/'+cx.id+'/'+k).get();if(s.exists)txt=s.data().text||''}}catch(e){}
+ if(!txt){try{txt=localStorage.getItem(k+'-notas-v1')||''}catch(e){}}
+ if(!txt.trim())return;const id='p'+rid();PAGES[id]={t:'Anotações antigas',b:txt,c:Date.now(),at:Date.now()};flushNew(id);render()}
+new MutationObserver(()=>{if(document.documentElement.dataset.c==='cad'){if(!booted){booted=true;boot().then(()=>render(true))}else render(true)}else if(dirty)flush()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-c']});
+if(document.documentElement.dataset.c==='cad'){booted=true;boot().then(()=>render(true))}
+addEventListener('pagehide',()=>{if(dirty)flush()});
 })();
 </script>
 
