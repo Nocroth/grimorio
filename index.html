@@ -2073,7 +2073,7 @@ for(const k in C){
  (window.GRIMAPPLY=window.GRIMAPPLY||{})[k]=(amt,why)=>{if(!mine())return;ch(()=>{if(amt<0){let a=-amt;const u=Math.min(S.temp,a);S.temp-=u;a-=u;S.hp=Math.max(0,S.hp-a)}else S.hp=Math.min(c.hp,S.hp+amt)},why)};
  const save=()=>{try{localStorage.setItem(c.key,JSON.stringify(S))}catch(e){}};
  const extra=()=>k==='sol'?(S.tg.hex?' + 1d6 necrótico':'')+(S.tg.cur?' + 2':''):'';
- const kinds=['todas',...new Set(c.items.map(d=>d.a))];
+ const kinds=['todas','acao','bonus','reacao','ritual','passiva'];
  root.querySelector('.filters').innerHTML=kinds.map(f=>`<button class="chip" data-f="${f}">${f==='todas'?'Todas':L[f]}</button>`).join('')+`<input type="search" id="${k}-q" placeholder="Buscar magia ou habilidade" aria-label="Buscar"><span class="vt" role="group" aria-label="Visualização"><button type="button" data-v="lista">Lista</button><button type="button" data-v="cartas">Cartas</button></span>`;
  const q=root.querySelector('input[type=search]'),list=root.querySelector('.list'),tr=document.getElementById(k+'-track');
  const sh=SH[k];
@@ -2440,7 +2440,7 @@ for(const k in C){
   const t=q.value.trim().toLowerCase();
   const it=c.items.filter(d=>(S.f==='todas'||d.a===S.f)&&(!t||(d.n+' '+d.p.join(' ')).toLowerCase().includes(t)));
   const gs=[...new Set(it.map(d=>d.g))];
-  list.innerHTML=gs.length?gs.map(g=>`<details class="grp fold group" data-fold="g:${g}"${t||isOpen('g:'+g)?' open':''}><summary><h3>${g}</h3>${chev}</summary>${S.view==='cartas'?`<div class="cards">${it.filter(d=>d.g===g).map(tcg).join('')}</div>`:it.filter(d=>d.g===g).map(card).join('')}</details>`).join(''):'<p class="empty">Nada encontrado com esse filtro.</p>';
+  list.innerHTML=gs.length?gs.map(g=>`<details class="grp fold group" data-fold="g:${g}"${t||isOpen('g:'+g)?' open':''}><summary><h3>${g}</h3>${chev}</summary>${S.view==='cartas'?`<div class="cards">${it.filter(d=>d.g===g).map(tcg).join('')}</div>`:it.filter(d=>d.g===g).map(card).join('')}</details>`).join(''):(t?'<p class="empty">Nada encontrado com essa busca.</p>':`<p class="empty">Nada na categoria “${L[S.f]||S.f}” por enquanto.</p>`);
   animate();
  }
  function animate(){
