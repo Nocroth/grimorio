@@ -4238,21 +4238,17 @@ addEventListener('pagehide',()=>{if(dirty)flush()});
 @media (min-width:1100px){
  html[data-c=sol] #sol.pnl,html[data-c=ela] #ela.pnl,html[data-c=ves] #ves.pnl{display:grid}
  :is(#sol,#ela,#ves).pnl{grid-template-columns:minmax(270px,330px) minmax(0,1fr) minmax(340px,420px);
-  grid-template-areas:"hd hd hd" "nav nav nav" ". ex ." "fi jo gr" "iv jo gr";grid-template-rows:auto auto auto auto 1fr;
+  grid-template-areas:"hd hd hd" "nav nav nav" "bar bar bar" ". ex ." "fi jo gr" "iv jo gr";grid-template-rows:auto auto auto auto auto 1fr;
   column-gap:18px;align-items:start}
  :is(#sol,#ela,#ves).pnl>*{grid-column:1/-1}
  :is(#sol,#ela,#ves).pnl>header{grid-area:hd}
- :is(#sol,#ela,#ves).pnl>footer{grid-row:6}
+ :is(#sol,#ela,#ves).pnl>footer{grid-row:7}
+ :is(#sol,#ela,#ves).pnl>.pbar{grid-area:bar}
  :is(#sol,#ela,#ves).pnl>.secnav{grid-area:nav}
  :is(#sol,#ela,#ves).pnl header .emblem,:is(#sol,#ela,#ves).pnl header blockquote,:is(#sol,#ela,#ves).pnl header .drip{display:none}
  :is(#sol,#ela,#ves).pnl header .hero{padding-block:12px;max-width:none}
  :is(#sol,#ela,#ves).pnl header .hero>div{display:flex;align-items:center;gap:8px 28px;flex-wrap:wrap;width:100%}
  :is(#sol,#ela,#ves).pnl header .hero .cls{margin:0}
- :is(#sol,#ela,#ves).pnl header .stats{display:flex;flex-wrap:wrap;gap:6px;margin:0!important;margin-left:auto!important}
- :is(#sol,#ela,#ves).pnl header .stat{padding:6px 10px;min-width:0}
- :is(#sol,#ela,#ves).pnl header .stat b{font-size:18px}
- :is(#sol,#ela,#ves).pnl header .stat span{font-size:11px}
- :is(#sol,#ela,#ves).pnl header .chero{flex-basis:100%;margin:0}
  :is(#sol,#ela,#ves).pnl header h1{font-size:clamp(26px,2.4vw,34px)}
  :is(#sol,#ela,#ves).pnl>section[data-sec]>.wrap{max-width:none;padding:0}
  :is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec]{display:none;min-height:0}
@@ -4297,6 +4293,19 @@ addEventListener('pagehide',()=>{if(dirty)flush()});
  .lib .list details>summary .nm{flex:1 1 calc(100% - 34px);order:0;min-width:0}
  .lib .list details>summary .chev{order:1;margin-left:auto}
  .lib .list details>summary .dmgb,.lib .list details>summary .tag{order:2}
+}
+
+/* Barra de resumo do Painel */
+.pbar{display:none}
+@media (min-width:1100px){
+ :is(#sol,#ela,#ves).pnl>.pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px max(16px,2vw) 4px}
+ .pbar .stats{display:flex;flex-wrap:wrap;gap:8px;margin:0}
+ .pbar .stat{display:flex;align-items:baseline;gap:8px;min-width:0;padding:8px 14px;border-radius:10px;min-height:44px}
+ .pbar .stat b{font-size:18px;line-height:1}
+ .pbar .stat span{font-size:12px;margin:0;white-space:nowrap}
+ .pbar .chero{display:flex;gap:6px;margin:0 0 0 auto;min-height:0}
+ .pbar .chero:empty{display:none}
+ :is(#sol,#ela,#ves).pnl header .hero{padding-block:14px 6px}
 }
 </style>
 <script id="cmp-js">
@@ -4398,7 +4407,12 @@ function pview(k){const root=document.getElementById(k);if(!root||root.dataset.p
  const vit=sn.querySelector('.vitals');sn.insertBefore(t,vit||null);
  t.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;try{localStorage.setItem(PV,b.dataset.pv)}catch(e2){}applyAll()});
  return true}
-function apply(k){const root=document.getElementById(k);if(!root)return;const on=getPV()==='painel';const was=root.classList.contains('pnl');root.classList.toggle('pnl',on);
+function bar(root,on){let b=root.querySelector(':scope>.pbar');const st=root.querySelector('.stats'),ch=root.querySelector('.chero');if(!st)return;
+ if(on){if(!b){b=document.createElement('div');b.className='pbar';b.setAttribute('aria-label','Resumo');const sn=root.querySelector(':scope>.secnav');(sn||root.querySelector('header')).after(b)}
+  if(!st.__home){st.__home=st.parentNode;st.__next=st.nextSibling}if(ch&&!ch.__home){ch.__home=ch.parentNode;ch.__next=ch.nextSibling}
+  if(st.parentNode!==b)b.appendChild(st);if(ch&&ch.parentNode!==b)b.appendChild(ch)}
+ else{if(st.__home&&st.parentNode!==st.__home)st.__home.insertBefore(st,st.__next&&st.__next.parentNode===st.__home?st.__next:null);if(ch&&ch.__home&&ch.parentNode!==ch.__home)ch.__home.insertBefore(ch,ch.__next&&ch.__next.parentNode===ch.__home?ch.__next:null);if(b)b.remove()}}
+function apply(k){const root=document.getElementById(k);if(!root)return;const on=getPV()==='painel';const was=root.classList.contains('pnl');root.classList.toggle('pnl',on);bar(root,on);
  root.querySelectorAll('[data-pv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===(on?'painel':'pagina')));
  if(on&&!was){const pb=root.querySelector('[data-sec=jogo] .jtabs [data-jt=painel]');if(pb&&pb.getAttribute('aria-selected')==='true'){const ab=root.querySelector('[data-sec=jogo] .jtabs [data-jt=acoes]');if(ab)ab.click()}}}
 function applyAll(){KS.forEach(([k])=>apply(k))}
