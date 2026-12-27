@@ -4273,9 +4273,30 @@ addEventListener('pagehide',()=>{if(dirty)flush()});
  :is(#sol,#ela,#ves).pnl [data-sec=inv] .arow label{display:block;margin-bottom:6px}
  :is(#sol,#ela,#ves).pnl [data-sec=grim] .motto{display:none}
  :is(#sol,#ela,#ves).pnl [data-sec=grim] .filters:not(.cscope):not(.cfil){gap:6px}
- :is(#sol,#ela,#ves).pnl [data-sec=grim] .vt{display:none}
- :is(#sol,#ela,#ves).pnl [data-sec=grim] input[type=search]{flex:1 1 100%;order:-1;min-width:0}
  :is(#sol,#ela,#ves).pnl .secnav a span{display:inline}
+}
+
+/* Filtros num menu */
+.lib .filters:not(.cscope):not(.cfil){align-items:center;position:relative}
+.lib .filters input[type=search]{flex:1 1 160px;min-width:0}
+.fbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);font:600 14px 'Noto Sans',sans-serif;cursor:pointer;flex:none}
+.fbtn svg{width:18px;height:18px}
+.fbtn i{font-style:normal;font-size:12px;min-width:20px;height:20px;border-radius:10px;background:var(--acc);color:var(--on,#1a1408);display:inline-grid;place-items:center;padding:0 5px}
+.fbtn[aria-expanded=true]{border-color:var(--acc2);color:var(--acc)}
+.fpop{flex-basis:100%;display:grid;gap:14px;border:1px solid var(--acc2);border-radius:12px;background:var(--pan2,var(--pan));padding:14px}
+.fpop[hidden],.fpop .fsec[hidden]{display:none}
+.fsec{display:grid;gap:8px}
+.flab{font:700 11px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.frow{display:flex;flex-wrap:wrap;gap:6px}
+.frow .chip{min-height:36px;padding:0 12px;font-size:14px}
+.fpop .filters.cscope,.fpop .cfil{margin:0}
+/* Cartões alinhados em colunas estreitas */
+.lib .list{container-type:inline-size}
+@container (max-width:560px){
+ .lib .list details>summary{flex-wrap:wrap;row-gap:8px;column-gap:8px}
+ .lib .list details>summary .nm{flex:1 1 calc(100% - 34px);order:0;min-width:0}
+ .lib .list details>summary .chev{order:1;margin-left:auto}
+ .lib .list details>summary .dmgb,.lib .list details>summary .tag{order:2}
 }
 </style>
 <script id="cmp-js">
@@ -4308,10 +4329,24 @@ function setup(k,slug){
  const PK='grim-cmp-'+k;let st={sc:'ficha',ty:'sp',l:'',e:'',k:'',co:0,ri:0,g:'',lim:40};try{Object.assign(st,JSON.parse(localStorage.getItem(PK)||'{}'));st.lim=40}catch(e){}
  const sv=()=>{try{localStorage.setItem(PK,JSON.stringify({sc:st.sc,ty:st.ty,l:st.l,e:st.e,k:st.k,co:st.co,ri:st.ri,g:st.g}))}catch(e){}};
  const sc=document.createElement('div');sc.className='filters cscope';sc.setAttribute('role','toolbar');sc.setAttribute('aria-label','Onde buscar');
- fil.after(sc);
+ const fbtn=document.createElement('button');fbtn.type='button';fbtn.className='fbtn';fbtn.setAttribute('aria-expanded','false');
+ const pop=document.createElement('div');pop.className='fpop';pop.hidden=true;
+ pop.innerHTML='<div class="fsec"><span class="flab">Mostrar</span><div class="fslot-sc"></div></div><div class="fsec fsec-k"><span class="flab">Tipo de ação</span><div class="frow"></div></div><div class="fsec fsec-c" hidden><span class="flab">Compêndio</span><div class="fslot-c"></div></div><div class="fsec fsec-v"><span class="flab">Visualização</span><div class="fslot-v"></div></div>';
+ fil.querySelectorAll('[data-f]').forEach(b=>pop.querySelector('.frow').appendChild(b));
+ {const vt=fil.querySelector('.vt');if(vt)pop.querySelector('.fslot-v').appendChild(vt);else pop.querySelector('.fsec-v').remove()}
+ pop.querySelector('.fslot-sc').appendChild(sc);
+ const cfHost=pop.querySelector('.fslot-c');
+ q.after(fbtn);fil.appendChild(pop);
+ const setOpen=o=>{pop.hidden=!o;fbtn.setAttribute('aria-expanded',String(o))};
+ fbtn.addEventListener('click',e=>{e.stopPropagation();setOpen(pop.hidden)});
+ document.addEventListener('click',e=>{if(!pop.hidden&&!fil.contains(e.target))setOpen(false)});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){setOpen(false);fbtn.focus()}});
+ const lbl=()=>{const parts=[];const ck=pop.querySelector('.chip[aria-pressed=true]');if(ck&&ck.dataset.f!=='todas'&&st.sc!=='fora')parts.push(ck.textContent);if(st.sc==='fora')parts.push('Fora da ficha');if(st.sc==='tudo')parts.push('Tudo');
+  if(st.sc!=='ficha'){if(st.ty==='eq')parts.push('Equipamento');if(st.l!=='')parts.push(lvl(+st.l));if(st.e)parts.push(st.e);if(st.k)parts.push(st.k);if(st.co)parts.push('Conc.');if(st.ri)parts.push('Ritual');if(st.g&&st.ty==='eq')parts.push(st.g)}
+  fbtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtros</span>${parts.length?`<i>${parts.length}</i>`:''}`;fbtn.title=parts.join(' · ')||'Sem filtros';fbtn.setAttribute('aria-label','Filtros'+(parts.length?': '+parts.join(', '):''))};
+ fil.addEventListener('click',()=>setTimeout(lbl,0));
  const box=document.createElement('div');box.className='cmpbox';list.after(box);
- const kinds=()=>fil.querySelectorAll('[data-f]');
- function head(){sc.innerHTML=`<span class="cseg" role="group" aria-label="Escopo"><button type="button" data-qs="ficha" aria-pressed="${st.sc==='ficha'}">Na ficha</button><button type="button" data-qs="fora" aria-pressed="${st.sc==='fora'}">Fora da ficha</button><button type="button" data-qs="tudo" aria-pressed="${st.sc==='tudo'}">Tudo</button></span>`}
+  function head(){sc.innerHTML=`<span class="cseg" role="group" aria-label="Escopo"><button type="button" data-qs="ficha" aria-pressed="${st.sc==='ficha'}">Na ficha</button><button type="button" data-qs="fora" aria-pressed="${st.sc==='fora'}">Fora da ficha</button><button type="button" data-qs="tudo" aria-pressed="${st.sc==='tudo'}">Tudo</button></span>`}
  function filt(d){const SCH=[...new Set(d.sp.map(s=>s.e))].sort(),CLS=[...new Set(d.sp.flatMap(s=>s.k))].sort(),GR=[...new Set(d.eq.map(e=>e.g))];
   return `<div class="filters cfil"><span class="cseg" role="group" aria-label="Tipo"><button type="button" data-qt="sp" aria-pressed="${st.ty==='sp'}">Magias</button><button type="button" data-qt="eq" aria-pressed="${st.ty==='eq'}">Equipamento</button></span>`+
   (st.ty==='sp'?`<select data-qf="l" aria-label="Círculo"><option value="">Todos os círculos</option>${[0,1,2,3,4,5,6,7,8,9].map(i=>`<option value="${i}"${st.l===String(i)?' selected':''}>${lvl(i)}</option>`).join('')}</select><select data-qf="e" aria-label="Escola"><option value="">Todas as escolas</option>${SCH.map(x=>`<option${st.e===x?' selected':''}>${x}</option>`).join('')}</select><select data-qf="k" aria-label="Classe"><option value="">Todas as classes</option>${CLS.map(x=>`<option${st.k===x?' selected':''}>${x}</option>`).join('')}</select><button type="button" class="tg" data-qg="co" aria-pressed="${!!st.co}">Concentração</button><button type="button" class="tg" data-qg="ri" aria-pressed="${!!st.ri}">Ritual</button>`
@@ -4319,15 +4354,15 @@ function setup(k,slug){
  function draw(){
   head();
   const t=nz(q.value);const fora=st.sc!=='ficha';
-  list.hidden=st.sc==='fora';kinds().forEach(b=>b.hidden=st.sc==='fora');{const vt=fil.querySelector('.vt');if(vt)vt.hidden=st.sc==='fora'}
-  if(!fora&&!t){box.innerHTML='';return}
+  list.hidden=st.sc==='fora';pop.querySelector('.fsec-k').hidden=st.sc==='fora';{const v=pop.querySelector('.fsec-v');if(v)v.hidden=st.sc==='fora'}pop.querySelector('.fsec-c').hidden=st.sc==='ficha';lbl();
+  if(st.sc==='ficha')cfHost.innerHTML='';if(!fora&&!t){box.innerHTML='';return}
   if(!DATA){box.innerHTML='<p class="cload">Abrindo o compêndio…</p>';load().then(draw).catch(()=>{box.innerHTML='<p class="cload">Não consegui abrir o compêndio agora. Tente recarregar a página.</p>'});return}
   const own=owned(k);
   const mt=x=>!t||nz(x.n+' '+x.en).includes(t);
   const sp=DATA.sp.filter(s=>mt(s)&&(st.sc!=='fora'||!own.has(nz(s.n))));
   const eq=DATA.eq.filter(e=>mt(e)&&(st.sc!=='fora'||!own.has(nz(e.n))));
   if(st.sc==='ficha'){const n=sp.length+eq.length;box.innerHTML=n?`<div class="filters chint"><button type="button" data-qs="tudo">+ <b>${n}</b> resultado${n>1?'s':''} no compêndio para “${esc(q.value.trim())}”. Ver</button></div>`:'';return}
-  let h=(st.sc==='tudo'?`<div class="ctitle">No compêndio</div>`:'')+filt(DATA);
+  cfHost.innerHTML=filt(DATA);let h=(st.sc==='tudo'?`<div class="ctitle">No compêndio</div>`:'');
   if(st.ty==='sp'){let r=sp.filter(s=>(st.l===''||s.l===+st.l)&&(!st.e||s.e===st.e)&&(!st.k||s.k.includes(st.k))&&(!st.co||s.co)&&(!st.ri||s.ri));
    r.sort((a,b)=>a.l-b.l||a.n.localeCompare(b.n,'pt'));
    const tot=r.length;r=r.slice(0,st.lim);let cur=null;
@@ -4346,8 +4381,8 @@ function setup(k,slug){
   else if(b.dataset.qg){st[b.dataset.qg]=st[b.dataset.qg]?0:1;st.lim=40}
   else if(b.dataset.qm){st.lim+=60}
   sv();draw()};
- sc.addEventListener('click',onClick);box.addEventListener('click',onClick);
- box.addEventListener('change',e=>{const s=e.target.closest('[data-qf]');if(!s)return;st[s.dataset.qf]=s.value;st.lim=40;sv();draw()});
+ pop.addEventListener('click',onClick);box.addEventListener('click',onClick);
+ pop.addEventListener('change',e=>{const s=e.target.closest('[data-qf]');if(!s)return;st[s.dataset.qf]=s.value;st.lim=40;sv();draw()});
  let tm=null;q.addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(()=>{st.lim=40;draw()},120)});
  q.addEventListener('focus',()=>load().catch(()=>{}),{once:true});
  draw();
