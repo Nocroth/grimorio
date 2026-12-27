@@ -4138,7 +4138,7 @@ function render(open){const k=who();
  if(!k){ROOT.innerHTML='<div class="cadnone"><b>Nenhum caderno aberto</b>Escolha o seu personagem (no retrato lá em cima) para abrir o seu caderno.</div>';return}
  const W=WHO[k];const L=list().filter(([,p])=>!q||((p.t||'')+' '+(p.b||'')).toLowerCase().includes(q.toLowerCase()));
  if(cur&&!PAGES[cur])cur=null;if(!cur&&L.length)cur=L[0][0];const p=cur?PAGES[cur]:null;
- if(open&&!sessionStorage.getItem('grim-cad-open-'+k))coverP=true;const firstOpen=coverP;
+ if(open)coverP=true;const firstOpen=coverP;
  ROOT.innerHTML=`<div class="book c-${k}"><div class="spread" id="cad-spread"><span class="ribbon" aria-hidden="true"></span>
   <div class="pg l"><div class="idx"><h2>${W.img?`<img src="${W.img}" alt="">`:''}${esc(W.t)}</h2><p class="sub">${esc(W.n)} · ${list().length} ${list().length===1?'página':'páginas'}</p>
    <button type="button" class="new" data-cad="new">+ Nova página</button>
@@ -4175,7 +4175,7 @@ async function boot(){const k=who();if(!k){render();return}
 async function importOld(k,cx){let txt='';try{if(cx&&cx.db&&WHO[k]&&k!=='gm'){const s=await cx.db.doc('data/users/'+cx.id+'/'+k).get();if(s.exists)txt=s.data().text||''}}catch(e){}
  if(!txt){try{txt=localStorage.getItem(k+'-notas-v1')||''}catch(e){}}
  if(!txt.trim())return;const id='p'+rid();PAGES[id]={t:'Anotações antigas',b:txt,c:Date.now(),at:Date.now()};flushNew(id);render()}
-new MutationObserver(()=>{if(document.documentElement.dataset.c==='cad'){if(!booted){booted=true;boot().then(()=>render(true))}else render(true)}else if(dirty)flush()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-c']});
+new MutationObserver(ms=>{const was=ms[0]&&ms[0].oldValue;if(document.documentElement.dataset.c==='cad'){if(was==='cad')return;if(!booted){booted=true;boot().then(()=>render(true))}else render(true)}else if(dirty)flush()}).observe(document.documentElement,{attributes:true,attributeOldValue:true,attributeFilter:['data-c']});
 if(document.documentElement.dataset.c==='cad'){booted=true;boot().then(()=>render(true))}
 addEventListener('pagehide',()=>{if(dirty)flush()});
 })();
