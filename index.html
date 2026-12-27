@@ -4360,6 +4360,103 @@ addEventListener('pagehide',()=>{if(dirty)flush()});
  :is(#sol,#ela,#ves).pnl section[data-sec].on .pclose{display:grid;place-items:center;position:sticky;top:0;margin-left:auto;width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);cursor:pointer;z-index:2}
  :is(#sol,#ela,#ves).pnl section[data-sec].on .pclose svg{width:18px;height:18px}
 }
+/* ===== Combate engavetado ===== */
+nav a[href="#combate"],.gdock .gdgo{display:none!important}
+/* ===== Painel v3 ===== */
+.pleft,.pturn{display:none}
+@media (min-width:1100px){
+ :is(#sol,#ela,#ves).pnl{grid-template-areas:"bar bar bar" "fi jo gr";grid-template-rows:auto 1fr;grid-template-columns:minmax(220px,260px) minmax(0,1fr) minmax(300px,360px)}
+ :is(#sol,#ela,#ves).pnl>footer{grid-row:3}
+ :is(#sol,#ela,#ves).pnl>.pleft{display:grid;gap:10px;grid-area:fi;align-content:start;padding-left:max(16px,2vw);position:sticky;top:140px}
+ :is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=ficha]:not(.on),:is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=inv]:not(.on){display:none}
+ :is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=ficha].on,:is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=inv].on{display:block;position:fixed;top:0;right:0;bottom:0;width:min(520px,94vw);z-index:60;background:var(--bg);border-left:1px solid var(--acc2);overflow:auto;padding:18px 20px 40px;box-shadow:-20px 0 40px rgba(0,0,0,.5);grid-area:auto;min-height:0}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo]{padding:0}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] details.fold>*:not(summary):not(.pturn){display:none!important}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] details.fold>summary{display:none}
+ :is(#sol,#ela,#ves).pnl .pturn{display:block;background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+ .pbar .phud .vitals{display:none!important}
+ .pbar .stat{white-space:nowrap}
+ .pbar .stats{flex-wrap:wrap!important}
+ .pbar .pid{max-width:260px}
+ .pbar .pid span{overflow:hidden;text-overflow:ellipsis}
+ .pcd{background:var(--pan);border:1px solid var(--line);border-radius:12px;padding:12px}
+ .plb{margin:0 0 8px;font:600 12px 'Noto Sans',sans-serif;color:var(--dim);letter-spacing:.02em}
+ .plb span{font-weight:400;opacity:.8;margin-left:4px}
+ .pmut{margin:6px 0 0;font-size:13px;color:var(--dim)}
+ .pats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+ .pat{display:grid;justify-items:center;gap:2px;padding:6px 0;border:1px solid var(--line);border-radius:8px;background:var(--deep,var(--bg));color:var(--ink);cursor:pointer;font:inherit}
+ .pat span{font-size:11px;color:var(--dim);letter-spacing:.05em}
+ .pat b{font:600 17px Cinzel,serif;color:var(--head)}
+ .pat:hover,.prow:not(.st):hover{border-color:var(--acc2)}
+ .prow{display:flex;justify-content:space-between;align-items:center;width:100%;gap:8px;padding:6px 2px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--ink);font:14px 'Noto Sans',sans-serif;text-align:left;cursor:pointer}
+ .prow.st{cursor:default}
+ .prow b{color:var(--head);font-weight:600}
+ .prow i{font-style:normal;font-size:12px;color:var(--dim)}
+ .plink{margin-top:8px;border:0;background:none;color:var(--acc);font:13px 'Noto Sans',sans-serif;cursor:pointer;padding:0}
+ .phead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+ .phead h3{margin:0;font:600 18px Cinzel,serif;color:var(--head)}
+ .prs{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+ .pslt{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--dim)}
+ .pslt em{font-style:normal;margin-right:2px}
+ .pdot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--acc);background:none;padding:0;cursor:pointer}
+ .pdot.f{background:var(--acc)}
+ .pdot.g{border-color:#4a9a6a}.pdot.g.f{background:#4a9a6a}
+ .pdot.r{border-color:var(--bar,#b5533c)}.pdot.r.f{background:var(--bar,#b5533c)}
+ .pvres{min-height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--dim);font:600 12px 'Noto Sans',sans-serif;cursor:pointer}
+ .pvres.ok{color:#7fc49a;border-color:#3d6b4e}
+ .ppool{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:14px;padding:0 4px}
+ .ppool b{color:var(--head)}
+ .ppool button{width:22px;height:22px;border:0;background:none;color:var(--acc);font-size:15px;cursor:pointer}
+ .pgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 16px}
+ .pblk{display:grid;gap:6px;align-content:start}
+ .pblk .plb{margin:0 0 2px}
+ .pact2{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:40px;padding:7px 12px;border:1px solid var(--line);border-radius:10px;background:var(--deep,var(--bg));color:var(--ink);font:14px 'Noto Sans',sans-serif;text-align:left;cursor:pointer}
+ .pact2 span{font-weight:600;color:var(--head)}
+ .pact2 i{font-style:normal;font-size:12px;color:var(--dim);text-align:right;flex:none;max-width:55%}
+ .pact2:hover{border-color:var(--acc2)}
+ .pact2.pri{background:var(--acc);border-color:var(--acc)}
+ .pact2.pri span,.pact2.pri i{color:var(--on,#1a1408)}
+ .pact2.off{opacity:.5}
+ .pact2.st{cursor:default}
+ .pds{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--bar,#b5533c);border-radius:10px;margin-bottom:12px;font-size:13px}
+ .pds span{display:inline-flex;gap:4px;align-items:center}
+ .proll{min-height:0;margin-top:10px;padding:0 12px;border-radius:10px;border:1px solid transparent;font-size:14px;color:var(--ink);overflow:hidden;max-height:0;transition:max-height .2s,padding .2s}
+ .proll.on{max-height:60px;padding:8px 12px;border-color:var(--acc2)}
+ .proll span{color:var(--dim);margin:0 6px}
+ .proll strong{font:700 18px Cinzel,serif;color:var(--acc)}
+ .proll em{font-style:normal;color:var(--acc);margin-left:6px}
+ .pfoot{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+ .pturn .pill2{min-height:34px;padding:0 14px;border:1px solid var(--line);border-radius:17px;background:none!important;box-shadow:none;color:var(--ink);font:600 13px 'Noto Sans',sans-serif;cursor:pointer}
+ .pturn .pill2[aria-pressed=true]{border-color:var(--acc2);color:var(--acc)}
+ .ppan{margin-top:10px}
+ .ppan[hidden]{display:none}
+ .psv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+ .phist{max-height:280px;overflow:auto;font-size:13px}
+ .phist li{padding:4px 0;border-bottom:1px solid var(--line);list-style:none}
+ .php{position:relative}
+ .phb{display:grid;grid-template-columns:auto auto;grid-template-areas:"l n" "b b";gap:2px 10px;align-items:baseline;min-width:170px;padding:6px 12px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);cursor:pointer;font:inherit;text-align:left}
+ .phl{grid-area:l;font-size:12px;color:var(--dim)}
+ .phn{grid-area:n;justify-self:end;font-size:13px;color:var(--dim)}
+ .phn b{font:600 17px 'Noto Sans',sans-serif;color:var(--head)}
+ .phn i{font-style:normal;color:var(--buf,#a9c8e4)}
+ .phbar{grid-area:b;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+ .phbar span{display:block;height:100%;background:#4a9a6a;border-radius:3px;transition:width .3s}
+ .phb.mid .phbar span{background:var(--acc)}
+ .phb.low .phbar span{background:var(--bar,#b5533c)}
+ .phb.low{border-color:var(--bar,#b5533c)}
+ .phpop{position:absolute;top:calc(100% + 8px);left:0;z-index:40;width:250px;display:grid;gap:8px;padding:12px;border:1px solid var(--acc2);border-radius:12px;background:var(--pan2,var(--pan));box-shadow:0 12px 30px rgba(0,0,0,.4)}
+ .phpop[hidden]{display:none}
+ .phrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+ .phrow input{width:64px;min-height:36px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0 8px;font:15px 'Noto Sans',sans-serif}
+ .phpop .pbtn.on{border-color:var(--acc);color:var(--acc)}
+ /* Grimório como lista enxuta */
+ :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details>summary{min-height:38px;padding:8px 12px;gap:8px}
+ :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details>summary .nm{font:600 14px 'Noto Sans',sans-serif;flex:1 1 auto!important}
+ :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details:not([open])>summary .dmgb,:is(#sol,#ela,#ves).pnl [data-sec=grim] .list details:not([open])>summary .tag{display:none}
+ :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details{margin-bottom:4px;border-radius:8px}
+ :is(#sol,#ela,#ves).pnl [data-sec=grim] .list .group h3{font-size:14px;margin:14px 0 6px}
+ :is(#sol,#ela,#ves).pnl [data-sec=grim] .list .group>summary{min-height:0;padding:0}
+}
 </style>
 <script id="cmp-js">
 (()=>{
@@ -4476,8 +4573,8 @@ function bar(root,on){let b=root.querySelector(':scope>.pbar');const k=root.id;c
     if(v==='dice'){const t=root.querySelector('.dttab');if(t)t.click()}
     else if(v==='short'||v==='long'){const r=document.querySelector(`#${k}-track [data-rest=${v}]`);if(r)r.click()}
     else if(window.GRIMSEC&&GRIMSEC[k])GRIMSEC[k](v)});
-   ['cond','notas','lore'].forEach(id=>{const sc=root.querySelector(`section[data-sec=${id}]>.wrap`);if(sc&&!sc.querySelector('.pclose')){const c=document.createElement('button');c.type='button';c.className='pclose';c.setAttribute('aria-label','Fechar');c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';c.addEventListener('click',()=>{if(window.GRIMSEC&&GRIMSEC[k])GRIMSEC[k]('jogo')});sc.prepend(c)}});
-   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('pnl')){const o=root.querySelector('section[data-sec].on');if(o&&['cond','notas','lore'].includes(o.dataset.sec)&&window.GRIMSEC)GRIMSEC[k]('jogo')}});
+   ['cond','notas','lore','ficha','inv'].forEach(id=>{const sc=root.querySelector(`section[data-sec=${id}]>.wrap`);if(sc&&!sc.querySelector('.pclose')){const c=document.createElement('button');c.type='button';c.className='pclose';c.setAttribute('aria-label','Fechar');c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';c.addEventListener('click',()=>{if(window.GRIMSEC&&GRIMSEC[k])GRIMSEC[k]('jogo')});sc.prepend(c)}});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('pnl')){const o=root.querySelector('section[data-sec].on');if(o&&['cond','notas','lore','ficha','inv'].includes(o.dataset.sec)&&window.GRIMSEC)GRIMSEC[k]('jogo')}});
   }
   [st,ch,vit,pvt].forEach(keep);
   if(vit&&vit.parentNode!==b.querySelector('.phud'))b.querySelector('.phud').appendChild(vit);
@@ -4495,6 +4592,95 @@ function applyAll(){KS.forEach(([k])=>apply(k))}
 
 let tries=0;
 (function boot(){let done=true;KS.forEach(([k,s])=>{if(!setup(k,s))done=false;if(!pview(k))done=false});applyAll();if(!done&&tries++<400)setTimeout(boot,150)})();
+})();
+
+/* ===== Painel v3: blocos compactos que acionam os controles originais ===== */
+(()=>{
+const KS=['sol','ela','ves'];
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SG=k=>{try{return window.GRIMSHEET&&GRIMSHEET[k]&&GRIMSHEET[k]()}catch(e){return null}};
+const isPnl=k=>{const r=document.getElementById(k);return r&&r.classList.contains('pnl')&&matchMedia('(min-width:1100px)').matches};
+const mod=v=>{const m=Math.floor((v-10)/2);return (m>=0?'+':'')+m};
+const prox=(k,sel)=>{const el=document.querySelector(`#${k} ${sel}`);if(el){el.click();return true}return false};
+const toast=(k,t)=>{const el=document.querySelector(`#${k} .proll`);if(!el)return;el.innerHTML=t;el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),4000)};
+function roll(k,label,m,why){const mm=parseInt(String(m).replace('−','-'),10)||0;const d=1+Math.floor(Math.random()*20);const t=d+mm;
+ toast(k,`<b>${esc(label)}</b> <span>1d20 (${d}) ${mm>=0?'+':'−'} ${Math.abs(mm)}</span> <strong>${t}</strong>${d===20?' <em>20 natural!</em>':d===1?' <em>1 natural</em>':''}`);
+ try{if(window.GRIM&&GRIM.feed)GRIM.feed(k,label,t,`1d20 (${d}) ${mm>=0?'+':'-'} ${Math.abs(mm)}`,{kind:why||'teste'})}catch(e){}
+ return {d,t}}
+const SLV={sol:['Pacto'],ela:['1º','2º'],ves:['1º']};
+const RESN={curse:'Maldição',canal:'Canalizar',sug:'Sugestão'};
+
+function ensure(k){const root=document.getElementById(k);if(!root)return null;
+ let L=root.querySelector(':scope>.pleft'),T=root.querySelector('.pturn');
+ if(!L){L=document.createElement('div');L.className='pleft';const sec=root.querySelector('section[data-sec=ficha]');sec.before(L);
+  L.addEventListener('click',e=>{const b=e.target.closest('[data-pr],[data-pgo]');if(!b)return;if(b.dataset.pgo){GRIMSEC[k](b.dataset.pgo);return}roll(k,b.dataset.pl,b.dataset.pr,b.dataset.pk)})}
+ if(!T){T=document.createElement('div');T.className='pturn';const sum=root.querySelector('section[data-sec=jogo] details.fold>summary');sum.after(T);
+  T.addEventListener('click',e=>{const b=e.target.closest('[data-tx]');if(!b)return;e.stopPropagation();const v=b.dataset.tx,a=b.dataset.ta;
+   if(v==='act')prox(k,`.alist [data-act2="${a}"]`);
+   else if(v==='slot')prox(k,`#${k}-track .pip[data-s="${a}"]`);
+   else if(v==='res'){if(!prox(k,`#${k}-track [data-use="${a}"]`))prox(k,`#${k}-track [data-resfix="${a}"]`)}
+   else if(v==='pool')prox(k,`#${k}-track [data-pool="${a}"][data-pd="${b.dataset.pd}"]`);
+   else if(v==='ds')prox(k,`#${k}-track [data-ds="${a}"]`);
+   else if(v==='dsroll'){const r=roll(k,'Teste contra a morte',0,'morte');if(GRIMAPI&&GRIMAPI[k])GRIMAPI[k].ds(r.d)}
+   else if(v==='panel'){const p=T.querySelector(`.ppan[data-p="${a}"]`);const open=p&&p.hidden;T.querySelectorAll('.ppan').forEach(x=>x.hidden=true);T.querySelectorAll('[data-tx=panel]').forEach(x=>x.setAttribute('aria-pressed','false'));if(p&&open){p.hidden=false;b.setAttribute('aria-pressed','true')}}
+   else if(v==='save')roll(k,'Resistência de '+b.dataset.pl,a,'resistencia')})}
+ return {root,L,T}}
+
+function drawLeft(k,g,L){const sh=g.sh,S=g.S;
+ const at=sh.attrs.map(([n,v])=>`<button type="button" class="pat" data-pr="${mod(v)}" data-pl="Teste de ${esc(n)}" data-pk="atributo"><span>${esc(n.slice(0,3).toUpperCase())}</span><b>${mod(v)}</b></button>`).join('');
+ const sk=sh.skills.filter(x=>x[2]).map(([n,v])=>{const nm=n.replace(/\s*\(.*$/,'');return `<button type="button" class="prow" data-pr="${esc(v)}" data-pl="${esc(nm)}" data-pk="pericia"><span>${esc(nm)}</span><b>${esc(v)}</b></button>`}).join('');
+ const eq=(S.inv||[]).filter(x=>x.eq).map(x=>`<div class="prow st"><span>${esc(x.n)}</span><i>${esc(x.t==='armadura'?'CA '+g.ca:x.t==='arma'?'arma':x.t==='escudo'?'+2 CA':x.t==='foco'?'foco':'')}</i></div>`).join('')||'<p class="pmut">Nada equipado.</p>';
+ const coins=S.coins?Object.entries(S.coins).filter(([,v])=>v>0).map(([c2,v])=>`${v} ${c2}`).join(' · '):'';
+ L.innerHTML=`<div class="pcd"><p class="plb">Atributos <span>toque para rolar</span></p><div class="pats">${at}</div></div>
+ <div class="pcd"><p class="plb">Perícias proficientes</p>${sk}<button type="button" class="plink" data-pgo="ficha">Ver ficha completa ›</button></div>
+ <div class="pcd"><p class="plb">Mão e corpo</p>${eq}${coins?`<p class="pmut">${esc(coins)}</p>`:''}<button type="button" class="plink" data-pgo="inv">Inventário completo ›</button></div>`}
+
+function drawTurn(k,g,T){const S=g.S,c=g.c;const root=document.getElementById(k);
+ const slots=c.slots.map((s,si)=>`<span class="pslt" title="${esc(s[0])}"><em>${(SLV[k]||[])[si]||''}</em>${S.slots[si].map((u,i)=>`<button type="button" class="pdot${u?'':' f'}" data-tx="slot" data-ta="${si}-${i}" aria-label="${esc(s[0])}, espaço ${i+1} ${u?'gasto':'disponível'}"></button>`).join('')}</span>`).join('');
+ const res=c.res.map(([id,n])=>`<button type="button" class="pvres ${S.res[id]?'ok':'no'}" data-tx="res" data-ta="${id}" title="${esc(n)}">${S.res[id]?'✓':'⌛'} ${RESN[id]||esc(n)}</button>`).join('');
+ const pools=(c.pools||[]).map(([id,n,mx])=>{const v=S.pool&&S.pool[id]!=null?S.pool[id]:mx;return `<span class="ppool"><button type="button" data-tx="pool" data-ta="${id}" data-pd="-1" aria-label="${esc(n)} menos 1">−</button><span>${esc(n)} <b>${v}</b>/${mx}</span><button type="button" data-tx="pool" data-ta="${id}" data-pd="1" aria-label="${esc(n)} mais 1">+</button></span>`}).join('');
+ const rows=[...root.querySelectorAll('.alist .agrp')].map(gr=>{const a=(gr.dataset.fold||'').replace('a:','');return {a,items:[...gr.querySelectorAll('.actrow')].map(r=>{const b=r.querySelector('[data-act2]');return {id:b&&b.dataset.act2,n:(r.querySelector('.nm2')?.childNodes[0]?.textContent||'').trim(),sub:r.querySelector('.ds')?.textContent||'',bd:r.querySelector('.dmgb')?.textContent||'',off:r.classList.contains('off'),lab:b?.textContent.trim()||''}})}});
+ const G={acao:[],bonus:[],reacao:[],mov:[]};rows.forEach(({a,items})=>items.forEach(it=>{if(!it.id)return;if(/^\d+(,\d+)?\s?m$/.test(it.bd.trim()))G.mov.push(Object.assign({via:a},it));else if(G[a])G[a].push(it)}));
+ const spd=(root.querySelector('.stat[data-st=spd] b')||{}).textContent||'9 m';
+ const btn=(it,pri)=>`<button type="button" class="pact2${pri?' pri':''}${it.off?' off':''}" data-tx="act" data-ta="${esc(it.id)}" title="${esc(it.sub)}"><span>${esc(it.n)}</span><i>${esc(it.bd||it.sub.replace(/^.*·\s*/,''))}${it.via==='bonus'?' · bônus':''}</i></button>`;
+ const blk=(t,arr,first)=>`<div class="pblk"><p class="plb">${t}</p>${arr.length?arr.map((it,i)=>btn(it,first&&i===0)).join(''):'<p class="pmut">Nada disponível.</p>'}</div>`;
+ const ds=S.hp<=0?`<div class="pds"><b>Testes contra a morte</b><span>Sucessos ${S.ds.s.map((u,i)=>`<button type="button" class="pdot g${u?' f':''}" data-tx="ds" data-ta="s-${i}" aria-label="Sucesso ${i+1}"></button>`).join('')}</span><span>Fracassos ${S.ds.f.map((u,i)=>`<button type="button" class="pdot r${u?' f':''}" data-tx="ds" data-ta="f-${i}" aria-label="Fracasso ${i+1}"></button>`).join('')}</span><button type="button" class="pbtn" data-tx="dsroll">Rolar d20</button></div>`:'';
+ const saves=g.sh.saves.map(([n,v,p])=>`<button type="button" class="prow" data-tx="save" data-ta="${esc(v)}" data-pl="${esc(n)}"><span>${p?'● ':''}${esc(n)}</span><b>${esc(v)}</b></button>`).join('');
+ const keepOpen=[...T.querySelectorAll('.ppan')].find(p=>!p.hidden)?.dataset.p;
+ T.innerHTML=`<div class="phead"><h3>Seu turno</h3><div class="prs">${slots}${res}${pools}</div></div>${ds}
+ <div class="pgrid">${blk('Ação',G.acao,true)}${blk('Ação bônus',G.bonus)}${blk('Reação',G.reacao)}<div class="pblk"><p class="plb">Movimento</p><div class="pact2 st"><span>${esc(spd)} disponíveis</span><i>deslocamento</i></div>${G.mov.map(it=>btn(it)).join('')}</div></div>
+ <div class="proll" aria-live="polite"></div>
+ <div class="pfoot"><button type="button" class="pill2" data-tx="panel" data-ta="saves" aria-pressed="false">Testes de resistência</button>${S.hp>0?'<button type="button" class="pill2" data-tx="dsroll">Teste contra a morte</button>':''}<button type="button" class="pill2" data-tx="panel" data-ta="hist" aria-pressed="false">Histórico</button></div>
+ <div class="ppan" data-p="saves" hidden><div class="psv">${saves}</div></div>
+ <div class="ppan" data-p="hist" hidden><div class="phist"></div></div>`;
+ const hist=document.getElementById(k+'-hist');const ph=T.querySelector('.phist');
+ if(hist&&ph){ph.innerHTML=hist.innerHTML||'<p class="pmut">Nada ainda.</p>'}
+ if(keepOpen){const p=T.querySelector(`.ppan[data-p="${keepOpen}"]`);if(p){p.hidden=false;const b=T.querySelector(`[data-tx=panel][data-ta="${keepOpen}"]`);if(b)b.setAttribute('aria-pressed','true')}}
+}
+
+function drawHp(k,g){const root=document.getElementById(k);const hud=root.querySelector('.pbar .phud');if(!hud)return;const S=g.S,c=g.c;
+ let w=hud.querySelector('.php');
+ if(!w){w=document.createElement('div');w.className='php';hud.prepend(w);
+  w.addEventListener('click',e=>{const b=e.target.closest('[data-hx]');if(!b)return;e.stopPropagation();const v=b.dataset.hx;
+   if(v==='tog'){const p=w.querySelector('.phpop');p.hidden=!p.hidden;if(!p.hidden)setTimeout(()=>{const i=p.querySelector('input');i&&i.focus();i&&i.select()},0);return}
+   if(v==='dmg'||v==='heal'){const i=w.querySelector('input'),o=document.getElementById(k+'-amt');if(o&&i){o.value=i.value;prox(k,`#${k}-track [data-act=${v}]`)}return}
+   if(v==='hd')prox(k,`#${k}-track [data-hd="${b.dataset.ha}"]`);
+   if(v==='insp')prox(k,`#${k}-track [data-sw="i:insp"]`)});
+  w.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('input')){e.preventDefault();w.querySelector('[data-hx=dmg]').click()}});
+  document.addEventListener('click',e=>{const p=w.querySelector('.phpop');if(p&&!p.hidden&&!w.contains(e.target))p.hidden=true})}
+ const p=Math.max(0,Math.min(1,S.hp/c.hp)),cl=p<=.25?'low':p<=.5?'mid':'';
+ const pop=w.querySelector('.phpop');const open=pop&&!pop.hidden;const val=pop?pop.querySelector('input').value:'5';
+ w.innerHTML=`<button type="button" class="phb ${cl}" data-hx="tog" aria-label="Vida ${S.hp} de ${c.hp}. Abrir dano e cura"><span class="phl">Vida</span><span class="phn"><b>${S.hp}</b>/${c.hp}${S.temp?` <i>+${S.temp}</i>`:''}</span><span class="phbar"><span style="width:${Math.round(p*100)}%"></span></span></button>
+ <div class="phpop"${open?'':' hidden'}><div class="phrow"><input type="number" min="0" value="${esc(val)}" aria-label="Quantidade"><button type="button" class="pbtn" data-hx="dmg">Dano</button><button type="button" class="pbtn" data-hx="heal">Cura</button></div>
+ <p class="plb">Dados de vida</p><div class="phrow">${S.hd.map((u,i)=>`<button type="button" class="pdot${u?'':' f'}" data-hx="hd" data-ha="${i}" aria-label="Dado de vida ${i+1}"></button>`).join('')}</div>
+ <button type="button" class="pbtn${S.insp?' on':''}" data-hx="insp">${S.insp?'Inspirado: usar':'Sem inspiração'}</button></div>`}
+
+function draw(k){if(!isPnl(k))return;const g=SG(k);if(!g)return;const e=ensure(k);if(!e)return;
+ try{drawLeft(k,g,e.L)}catch(x){console.warn(x)}try{drawTurn(k,g,e.T)}catch(x){console.warn(x)}try{drawHp(k,g)}catch(x){console.warn(x)}}
+document.addEventListener('grim-sheet',e=>{const k=e.detail;if(KS.includes(k))requestAnimationFrame(()=>draw(k))});
+const mo=new MutationObserver(ms=>{ms.forEach(m=>{if(m.attributeName==='class'&&KS.includes(m.target.id))requestAnimationFrame(()=>draw(m.target.id))})});
+let n=0;(function boot(){let ok=true;KS.forEach(k=>{const r=document.getElementById(k);if(r&&!r.dataset.pv3o){r.dataset.pv3o='1';mo.observe(r,{attributes:true,attributeFilter:['class']})}if(!SG(k))ok=false;else draw(k)});if(!ok&&n++<200)setTimeout(boot,200)})();
+addEventListener('resize',()=>KS.forEach(k=>draw(k)));
 })();
 </script>
 </body>
