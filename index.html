@@ -4238,11 +4238,11 @@ addEventListener('pagehide',()=>{if(dirty)flush()});
 @media (min-width:1100px){
  html[data-c=sol] #sol.pnl,html[data-c=ela] #ela.pnl,html[data-c=ves] #ves.pnl{display:grid}
  :is(#sol,#ela,#ves).pnl{grid-template-columns:minmax(270px,330px) minmax(0,1fr) minmax(340px,420px);
-  grid-template-areas:"hd hd hd" "nav nav nav" "bar bar bar" ". ex ." "fi jo gr" "iv jo gr";grid-template-rows:auto auto auto auto auto 1fr;
+  grid-template-areas:"bar bar bar" "fi jo gr" "iv jo gr";grid-template-rows:auto auto 1fr;
   column-gap:18px;align-items:start}
  :is(#sol,#ela,#ves).pnl>*{grid-column:1/-1}
  :is(#sol,#ela,#ves).pnl>header{grid-area:hd}
- :is(#sol,#ela,#ves).pnl>footer{grid-row:7}
+ :is(#sol,#ela,#ves).pnl>footer{grid-row:4}
  :is(#sol,#ela,#ves).pnl>.pbar{grid-area:bar}
  :is(#sol,#ela,#ves).pnl>.secnav{grid-area:nav}
  :is(#sol,#ela,#ves).pnl header .emblem,:is(#sol,#ela,#ves).pnl header blockquote,:is(#sol,#ela,#ves).pnl header .drip{display:none}
@@ -4259,7 +4259,7 @@ addEventListener('pagehide',()=>{if(dirty)flush()});
  :is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=cond].on,:is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=notas].on,:is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=lore].on{display:block;grid-area:ex}
  :is(#sol,#ela,#ves).pnl section[data-sec]>.wrap>details.fold>summary{padding-block:10px}
  :is(#sol,#ela,#ves).pnl section[data-sec]>.wrap>details.fold>summary h2{font-size:18px}
- :is(#sol,#ela,#ves).pnl [data-sec=jogo] .jpane[data-p=painel]{display:block!important;margin-bottom:14px}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .jpane[data-p=painel]{display:block!important;margin-bottom:14px;animation:none!important}
  :is(#sol,#ela,#ves).pnl [data-sec=jogo] .jtabs [data-jt=painel]{display:none}
  :is(#sol,#ela,#ves).pnl [data-sec=jogo] .jtabs{grid-template-columns:repeat(2,1fr)}
  :is(#sol,#ela,#ves).pnl [data-sec=ficha] .sgrid{display:block}
@@ -4295,17 +4295,68 @@ addEventListener('pagehide',()=>{if(dirty)flush()});
  .lib .list details>summary .dmgb,.lib .list details>summary .tag{order:2}
 }
 
-/* Barra de resumo do Painel */
-.pbar{display:none}
+
+/* ===== Painel v2 ===== */
+.pbar,.pclose{display:none}
 @media (min-width:1100px){
- :is(#sol,#ela,#ves).pnl>.pbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px max(16px,2vw) 4px}
- .pbar .stats{display:flex;flex-wrap:wrap;gap:8px;margin:0}
- .pbar .stat{display:flex;align-items:baseline;gap:8px;min-width:0;padding:8px 14px;border-radius:10px;min-height:44px}
- .pbar .stat b{font-size:18px;line-height:1}
- .pbar .stat span{font-size:12px;margin:0;white-space:nowrap}
- .pbar .chero{display:flex;gap:6px;margin:0 0 0 auto;min-height:0}
+ :is(#sol,#ela,#ves).pnl>header,:is(#sol,#ela,#ves).pnl>.secnav{display:none}
+ :is(#sol,#ela,#ves).pnl>.pbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;position:sticky;top:64px;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(16px,2vw);margin-bottom:14px}
+ .pbar .pid{display:flex;flex-direction:column;min-width:0;margin-right:6px}
+ .pbar .pid b{font:600 20px Cinzel,serif;color:var(--head);line-height:1.15;white-space:nowrap}
+ .pbar .pid span{font-size:12px;color:var(--acc);white-space:nowrap}
+ .pbar .phud .vitals{margin:0;padding:0!important;display:flex;gap:6px}
+ .pbar .phud .vt1{display:none}
+ .pbar .phud .vt1:first-child,.pbar .phud .vt1.insp{display:inline-flex}
+ .pbar .phud .vt1:first-child{min-height:40px;padding:0 14px;font-size:15px}
+ .pbar .phud .vt1:first-child b{font-size:18px}
+ .pbar .pstats{display:flex;align-items:center;gap:6px;flex-wrap:wrap;flex:1;min-width:0}
+ .pbar .stats{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+ .pbar .stat{display:flex;align-items:baseline;gap:6px;min-width:0;padding:6px 10px;border-radius:10px;min-height:38px}
+ .pbar .stat b{font-size:16px;line-height:1}
+ .pbar .stat span{font-size:11.5px;margin:0;white-space:nowrap}
+ .pbar .stat[data-st=pb],.pbar .stat[data-st=dv],.pbar .stat[data-st=pp]{display:none}
+ .pbar .stats{flex-wrap:nowrap}
+ .pbar .chero{display:flex;gap:6px;margin:0;min-height:0}
  .pbar .chero:empty{display:none}
- :is(#sol,#ela,#ves).pnl header .hero{padding-block:14px 6px}
+ .pbar .pact{display:flex;align-items:center;gap:6px;margin-left:auto}
+ .pbtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);font:600 13px 'Noto Sans',sans-serif;cursor:pointer}
+ .pbtn:hover{border-color:var(--acc2);color:var(--head)}
+ .pbtn svg{width:17px;height:17px}
+ .pbtn.ic{padding:0;width:38px;justify-content:center}
+ .pbar .psep{width:1px;height:24px;background:var(--line);margin:0 2px}
+ .pbar .pvt{margin-left:4px}
+ :is(#sol,#ela,#ves).pnl .dttab{display:none!important}
+ :is(#sol,#ela,#ves).pnl.tabbed section[data-sec=grim]{top:140px;max-height:calc(100vh - 150px)}
+ :is(#sol,#ela,#ves).pnl section[data-sec=jogo]>.wrap>details.fold>summary,
+ :is(#sol,#ela,#ves).pnl section[data-sec=ficha]>.wrap>details.fold>summary,
+ :is(#sol,#ela,#ves).pnl section[data-sec=inv]>.wrap>details.fold>summary,
+ :is(#sol,#ela,#ves).pnl section[data-sec=grim]>.wrap>details.fold>summary{padding-block:0 8px;min-height:0}
+ /* Recursos: os três cartões em linha, enxutos */
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .tgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .tgrid>.card{padding:12px 14px;margin:0}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .tgrid .note{display:none}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .tgrid>.card:nth-child(3) .slab:has(+ .active),
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .tgrid>.card:nth-child(3) .active{display:none}
+ :is(#sol,#ela,#ves).pnl:not(.hp0) [data-sec=jogo] .tgrid .slab:has(+ .dsr),
+ :is(#sol,#ela,#ves).pnl:not(.hp0) [data-sec=jogo] .tgrid .dsr{display:none}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .jpane[data-p=painel]>.note{display:none}
+ /* Seu turno */
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .jtabs{display:inline-grid;width:auto;margin:16px 0 10px}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .jtabs [data-jt=acoes]::before{content:'Seu turno';}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .jtabs [data-jt=acoes]{font-size:0}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .jtabs [data-jt=acoes]::before{font-size:15px}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .atool{display:none}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .tgrid .row{flex-wrap:nowrap;gap:6px}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .tgrid .row input{width:64px;min-width:0;flex:none}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .tgrid .row .btn{padding-inline:10px}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .alist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;align-items:start}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .alist>.agrp:first-child{grid-row:span 3}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .alist .agrp>summary h3{margin:8px 0 6px;font-size:16px}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .alist .actrow{padding:8px 10px}
+ /* Gaveta: Condições, Anotações e Lore */
+ :is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=cond].on,:is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=notas].on,:is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=lore].on{display:block;position:fixed;top:0;right:0;bottom:0;width:min(480px,92vw);z-index:60;background:var(--bg);border-left:1px solid var(--acc2);overflow:auto;padding:18px 20px 40px;box-shadow:-20px 0 40px rgba(0,0,0,.5);grid-area:auto;min-height:0}
+ :is(#sol,#ela,#ves).pnl section[data-sec].on .pclose{display:grid;place-items:center;position:sticky;top:0;margin-left:auto;width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);cursor:pointer;z-index:2}
+ :is(#sol,#ela,#ves).pnl section[data-sec].on .pclose svg{width:18px;height:18px}
 }
 </style>
 <script id="cmp-js">
@@ -4407,11 +4458,34 @@ function pview(k){const root=document.getElementById(k);if(!root||root.dataset.p
  const vit=sn.querySelector('.vitals');sn.insertBefore(t,vit||null);
  t.addEventListener('click',e=>{const b=e.target.closest('[data-pv]');if(!b)return;try{localStorage.setItem(PV,b.dataset.pv)}catch(e2){}applyAll()});
  return true}
-function bar(root,on){let b=root.querySelector(':scope>.pbar');const st=root.querySelector('.stats'),ch=root.querySelector('.chero');if(!st)return;
- if(on){if(!b){b=document.createElement('div');b.className='pbar';b.setAttribute('aria-label','Resumo');const sn=root.querySelector(':scope>.secnav');(sn||root.querySelector('header')).after(b)}
-  if(!st.__home){st.__home=st.parentNode;st.__next=st.nextSibling}if(ch&&!ch.__home){ch.__home=ch.parentNode;ch.__next=ch.nextSibling}
-  if(st.parentNode!==b)b.appendChild(st);if(ch&&ch.parentNode!==b)b.appendChild(ch)}
- else{if(st.__home&&st.parentNode!==st.__home)st.__home.insertBefore(st,st.__next&&st.__next.parentNode===st.__home?st.__next:null);if(ch&&ch.__home&&ch.parentNode!==ch.__home)ch.__home.insertBefore(ch,ch.__next&&ch.__next.parentNode===ch.__home?ch.__next:null);if(b)b.remove()}}
+const ICO={dice:'<path d="M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z"/><circle cx="9" cy="9" r="1"/><circle cx="15" cy="15" r="1"/><circle cx="15" cy="9" r="1"/><circle cx="9" cy="15" r="1"/>',
+ sh:'<path d="M12 3c2.5 3 5 5 5 9a5 5 0 01-10 0c0-2 1-3.5 2-5 .5 1.5 1.2 2.3 2.5 3C12 7.5 12 5 12 3z"/>',lg:'<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+ cond:'<path d="M12 20s-7-4.5-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.5-7 10-7 10z"/>',notas:'<path d="M20 4C14 4 8 8 6 16l-2 4"/><path d="M20 4c0 6-5 11-12 12"/>',lore:'<path d="M12 3c2 2 2 4 0 5-2-1-2-3 0-5z"/><rect x="9" y="9" width="6" height="12" rx="1"/>'};
+const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+function hp0(root,k){const v=root.querySelector('.vitals .vt1 b');const n=v?parseInt(v.textContent,10):1;root.classList.toggle('hp0',n<=0)}
+function bar(root,on){let b=root.querySelector(':scope>.pbar');const k=root.id;const st=root.querySelector('.stats'),ch=root.querySelector('.chero'),vit=root.querySelector('.vitals'),pvt=root.querySelector('.pvt'),sn=root.querySelector(':scope>.secnav');if(!st)return;
+ const keep=el=>{if(el&&!el.__home){el.__home=el.parentNode;el.__next=el.nextSibling}};
+ const home=el=>{if(el&&el.__home&&el.parentNode!==el.__home)el.__home.insertBefore(el,el.__next&&el.__next.parentNode===el.__home?el.__next:null)};
+ if(on){if(!b){b=document.createElement('div');b.className='pbar';b.setAttribute('aria-label','Resumo do personagem');
+   const h1=root.querySelector('header h1'),cl=root.querySelector('header .cls');
+   b.innerHTML=`<div class="pid"><b>${h1?h1.textContent:''}</b><span>${cl?cl.textContent:''}</span></div><div class="phud"></div><div class="pstats"></div><div class="pact"><button type="button" class="pbtn" data-px="dice">${svg(ICO.dice)}<span>Dados</span></button><button type="button" class="pbtn" data-px="short" title="Descanso curto">${svg(ICO.sh)}<span>Curto</span></button><button type="button" class="pbtn" data-px="long" title="Descanso longo">${svg(ICO.lg)}<span>Longo</span></button><span class="psep"></span><button type="button" class="pbtn ic" data-px="cond" title="Condições" aria-label="Condições">${svg(ICO.cond)}</button><button type="button" class="pbtn ic" data-px="notas" title="Anotações" aria-label="Anotações">${svg(ICO.notas)}</button><button type="button" class="pbtn ic" data-px="lore" title="Lore" aria-label="Lore">${svg(ICO.lore)}</button><span class="pslot"></span></div>`;
+   (sn||root.querySelector('header')).after(b);
+   b.addEventListener('click',e=>{const x=e.target.closest('[data-px]');if(!x)return;e.stopPropagation();const v=x.dataset.px;
+    if(v==='dice'){const t=root.querySelector('.dttab');if(t)t.click()}
+    else if(v==='short'||v==='long'){const r=document.querySelector(`#${k}-track [data-rest=${v}]`);if(r)r.click()}
+    else if(window.GRIMSEC&&GRIMSEC[k])GRIMSEC[k](v)});
+   ['cond','notas','lore'].forEach(id=>{const sc=root.querySelector(`section[data-sec=${id}]>.wrap`);if(sc&&!sc.querySelector('.pclose')){const c=document.createElement('button');c.type='button';c.className='pclose';c.setAttribute('aria-label','Fechar');c.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';c.addEventListener('click',()=>{if(window.GRIMSEC&&GRIMSEC[k])GRIMSEC[k]('jogo')});sc.prepend(c)}});
+   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&root.classList.contains('pnl')){const o=root.querySelector('section[data-sec].on');if(o&&['cond','notas','lore'].includes(o.dataset.sec)&&window.GRIMSEC)GRIMSEC[k]('jogo')}});
+  }
+  [st,ch,vit,pvt].forEach(keep);
+  if(vit&&vit.parentNode!==b.querySelector('.phud'))b.querySelector('.phud').appendChild(vit);
+  if(st.parentNode!==b.querySelector('.pstats'))b.querySelector('.pstats').appendChild(st);
+  if(ch&&ch.parentNode!==b.querySelector('.pstats'))b.querySelector('.pstats').appendChild(ch);
+  if(pvt&&pvt.parentNode!==b.querySelector('.pslot'))b.querySelector('.pslot').appendChild(pvt);
+  hp0(root,k);
+  const jt=root.querySelector('[data-sec=jogo] .jtabs'),pa=root.querySelector('[data-sec=jogo] .jpane[data-p=painel]');if(jt&&pa){keep(jt);if(jt.previousElementSibling!==pa)pa.after(jt)}
+ }else{[st,ch,vit,pvt].forEach(home);{const jt=root.querySelector('[data-sec=jogo] .jtabs'),pa=root.querySelector('[data-sec=jogo] .jpane[data-p=painel]');if(jt&&pa&&jt.nextElementSibling!==pa)pa.before(jt)}if(b)b.remove()}}
+document.addEventListener('grim-sheet',e=>{const r=document.getElementById(e.detail);if(r)requestAnimationFrame(()=>hp0(r,e.detail))});
 function apply(k){const root=document.getElementById(k);if(!root)return;const on=getPV()==='painel';const was=root.classList.contains('pnl');root.classList.toggle('pnl',on);bar(root,on);
  root.querySelectorAll('[data-pv]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pv===(on?'painel':'pagina')));
  if(on&&!was){const pb=root.querySelector('[data-sec=jogo] .jtabs [data-jt=painel]');if(pb&&pb.getAttribute('aria-selected')==='true'){const ab=root.querySelector('[data-sec=jogo] .jtabs [data-jt=acoes]');if(ab)ab.click()}}}
