@@ -4350,7 +4350,9 @@ addEventListener('pagehide',()=>{if(dirty)flush()});
  :is(#sol,#ela,#ves).pnl [data-sec=jogo] .tgrid .row input{width:64px;min-width:0;flex:none}
  :is(#sol,#ela,#ves).pnl [data-sec=jogo] .tgrid .row .btn{padding-inline:10px}
  :is(#sol,#ela,#ves).pnl [data-sec=jogo] .alist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 12px;align-items:start}
- :is(#sol,#ela,#ves).pnl [data-sec=jogo] .alist>.agrp:first-child{grid-row:span 3}
+ :is(#sol,#ela,#ves).pnl [data-sec=jogo] .alist>.agrp[open]:first-child{grid-row:span 3}
+ .pbar .ci .tp,.pbar .chero .ci:nth-last-child(-n+3) .tp{top:calc(100% + 8px);bottom:auto;left:auto;right:0}
+ .pbar .ci .tp::before{bottom:auto;top:-10px}
  :is(#sol,#ela,#ves).pnl [data-sec=jogo] .alist .agrp>summary h3{margin:8px 0 6px;font-size:16px}
  :is(#sol,#ela,#ves).pnl [data-sec=jogo] .alist .actrow{padding:8px 10px}
  /* Gaveta: Condições, Anotações e Lore */
