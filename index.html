@@ -4705,6 +4705,12 @@ dialog.skm[open]{animation:skIn .22s cubic-bezier(.2,.8,.3,1)}
 .skm .skc .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 14px}
 .skm .skc p{max-width:none}
 .skm .skf{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+@media (min-width:1100px){
+ :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details[data-id]>:not(summary),:is(#sol,#ela,#ves).pnl [data-sec=grim] .ccard>:not(summary){display:none!important}
+ :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details[data-id]>summary .chev,:is(#sol,#ela,#ves).pnl [data-sec=grim] .ccard>summary .chev{transform:none!important}
+ :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details[data-id][open],:is(#sol,#ela,#ves).pnl [data-sec=grim] .ccard[open]{border-color:var(--line);background:var(--pan)}
+ :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details[data-id][open]>summary .dmgb,:is(#sol,#ela,#ves).pnl [data-sec=grim] .list details[data-id][open]>summary .tag{display:none}
+}
 </style>
 <script id="cmp-js">
 (()=>{
