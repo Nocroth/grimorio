@@ -4693,6 +4693,18 @@ nav a[href="#combate"],.gdock .gdgo{display:none!important}
 .pbk tr.bt td:last-child{color:var(--acc,#c6a15b)}
 .pbk tr.bn td{font-size:12.5px;color:var(--dim,#a99f8c)}
 .pbk tr.bn td:last-child{font-weight:400;color:var(--dim,#a99f8c)}
+dialog.skm{width:min(640px,92vw);max-height:86vh;padding:0;border:1px solid var(--acc2);border-radius:16px;background:var(--pan2,var(--pan));color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.6);overflow:auto}
+dialog.skm::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(2px)}
+dialog.skm[open]{animation:skIn .22s cubic-bezier(.2,.8,.3,1)}
+@keyframes skIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.skm .skx{position:sticky;top:10px;float:right;margin:10px 10px 0 0;width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--pan);color:var(--ink);font-size:20px;cursor:pointer;z-index:2}
+.skm .skh{padding:22px 24px 10px}
+.skm .skh h3{margin:0 0 10px;font:600 24px Cinzel,serif;color:var(--head)}
+.skm .skb{display:flex;gap:6px;flex-wrap:wrap}
+.skm .skc{padding:6px 24px 22px;font-size:16px;line-height:1.6}
+.skm .skc .meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0 14px}
+.skm .skc p{max-width:none}
+.skm .skf{display:flex;justify-content:flex-end;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 </style>
 <script id="cmp-js">
 (()=>{
@@ -4922,6 +4934,24 @@ document.addEventListener('grim-sheet',e=>{const k=e.detail;if(KS.includes(k))re
 const mo=new MutationObserver(ms=>{ms.forEach(m=>{if(m.attributeName==='class'&&KS.includes(m.target.id))requestAnimationFrame(()=>draw(m.target.id))})});
 let n=0;(function boot(){let ok=true;KS.forEach(k=>{const r=document.getElementById(k);if(r&&!r.dataset.pv3o){r.dataset.pv3o='1';mo.observe(r,{attributes:true,attributeFilter:['class']})}if(!SG(k))ok=false;else draw(k)});if(!ok&&n++<200)setTimeout(boot,200)})();
 addEventListener('resize',()=>KS.forEach(k=>draw(k)));
+})();
+/* Painel: detalhes do Grimório num popup central */
+(()=>{
+const KS=['sol','ela','ves'];
+function dlgFor(root){let d=root.querySelector(':scope>dialog.skm');if(!d){d=document.createElement('dialog');d.className='skm';d.setAttribute('aria-label','Detalhes');root.appendChild(d);
+ d.addEventListener('click',e=>{if(e.target===d){d.close();return}if(e.target.closest('[data-skx]')){d.close();return}const b=e.target.closest('[data-skcast]');if(b){const id=b.dataset.skcast;d.close();const o=root.querySelector(`section[data-sec=grim] .list details[data-id="${CSS.escape(id)}"] [data-cast]`);if(o)o.click()}})}return d}
+document.addEventListener('click',e=>{const sm=e.target.closest('summary');if(!sm)return;const det=sm.parentElement;if(!det||det.tagName!=='DETAILS')return;
+ const sec=det.closest('section[data-sec=grim]');if(!sec)return;const root=sec.closest('main');if(!root||!KS.includes(root.id)||!root.classList.contains('pnl')||!matchMedia('(min-width:1100px)').matches)return;
+ const isItem=det.matches('[data-id]')&&!det.matches('.grp,.group');const isC=det.matches('.ccard');if(!isItem&&!isC)return;
+ e.preventDefault();e.stopPropagation();const d=dlgFor(root);
+ let head='',body='';
+ if(isItem){const nm=sm.querySelector('.nm');head=`<h3>${nm?nm.innerHTML:''}</h3><div class="skb">${[...sm.querySelectorAll('.dmgb,.tag')].map(x=>x.outerHTML).join('')}</div>`;
+  const bd=det.querySelector('.body');const c=bd?bd.cloneNode(true):null;let cast='';if(c){const cb=c.querySelector('[data-cast]');if(cb){cast=`<button type="button" class="btn gold" data-skcast="${cb.dataset.cast}">${cb.textContent}</button>`;cb.remove()}body=c.innerHTML}
+  body+=`<div class="skf"><button type="button" class="btn" data-skx>Fechar</button>${cast}</div>`}
+ else{const b=sm.querySelector('b');head=`<h3>${b?b.innerHTML:''}</h3><div class="skb"><span class="tag">${(sm.querySelector('.cm')||{}).textContent||''}</span>${(sm.querySelector('.cbg')||{}).innerHTML||''}</div>`;const cb=det.querySelector('.cbody');body=(cb?cb.innerHTML:'')+`<div class="skf"><button type="button" class="btn" data-skx>Fechar</button></div>`}
+ d.innerHTML=`<button type="button" class="skx" data-skx aria-label="Fechar">×</button><div class="skh">${head}</div><div class="skc">${body}</div>`;
+ try{d.showModal()}catch(x){d.setAttribute('open','')}
+},true);
 })();
 </script>
 </body>
