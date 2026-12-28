@@ -4711,6 +4711,12 @@ dialog.skm[open]{animation:skIn .22s cubic-bezier(.2,.8,.3,1)}
  :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details[data-id][open],:is(#sol,#ela,#ves).pnl [data-sec=grim] .ccard[open]{border-color:var(--line);background:var(--pan)}
  :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details[data-id][open]>summary .dmgb,:is(#sol,#ela,#ves).pnl [data-sec=grim] .list details[data-id][open]>summary .tag{display:none}
 }
+
+.factive{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px}
+.factive[hidden]{display:none}
+.factive button{min-height:30px;padding:0 10px;border:1px solid var(--acc2);border-radius:15px;background:var(--pan);color:var(--acc);font:600 12.5px 'Noto Sans',sans-serif;cursor:pointer}
+.factive button b{margin-left:4px;font-size:14px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 </style>
 <script id="cmp-js">
 (()=>{
@@ -4756,6 +4762,8 @@ function setup(k,slug){
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){setOpen(false);fbtn.focus()}});
  const lbl=()=>{const parts=[];const ck=pop.querySelector('.chip[aria-pressed=true]');if(ck&&ck.dataset.f!=='todas'&&st.sc!=='fora')parts.push(ck.textContent);if(st.sc==='fora')parts.push('Fora da ficha');if(st.sc==='tudo')parts.push('Tudo');
   if(st.sc!=='ficha'){if(st.ty==='eq')parts.push('Equipamento');if(st.l!=='')parts.push(lvl(+st.l));if(st.e)parts.push(st.e);if(st.k)parts.push(st.k);if(st.co)parts.push('Conc.');if(st.ri)parts.push('Ritual');if(st.g&&st.ty==='eq')parts.push(st.g)}
+  {let ac=fil.parentNode.querySelector(':scope>.factive');if(!ac){ac=document.createElement('div');ac.className='factive';fil.after(ac);ac.addEventListener('click',e=>{const x=e.target.closest('[data-fx]');if(!x)return;const v=x.dataset.fx;if(v==='kind'){const t=pop.querySelector('[data-f=todas]');if(t)t.click()}else if(v==='sc'){st.sc='ficha';sv();draw()}setTimeout(lbl,0)})}
+   const chips=[];if(ck&&ck.dataset.f!=='todas'&&st.sc!=='fora')chips.push(`<button type="button" data-fx="kind">Só ${ck.textContent} <b aria-hidden="true">×</b><span class="sr-only">Remover filtro</span></button>`);if(st.sc!=='ficha')chips.push(`<button type="button" data-fx="sc">${st.sc==='fora'?'Fora da ficha':'Tudo'} <b aria-hidden="true">×</b></button>`);ac.innerHTML=chips.join('');ac.hidden=!chips.length}
   fbtn.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span>Filtros</span>${parts.length?`<i>${parts.length}</i>`:''}`;fbtn.title=parts.join(' · ')||'Sem filtros';fbtn.setAttribute('aria-label','Filtros'+(parts.length?': '+parts.join(', '):''))};
  fil.addEventListener('click',()=>setTimeout(lbl,0));
  const box=document.createElement('div');box.className='cmpbox';list.after(box);
