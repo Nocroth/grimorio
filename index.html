@@ -2179,10 +2179,21 @@ for(const k in C){
  async function rollFor(id,lvl,opt){opt=opt||{};const r=ROLL[id];if(!r)return;const d=c.items.find(x=>x.id===id);let L=[],msg=d.n,fHit=null,fDmg=null,fHeal=null,fCrit=false,fMiss=false,fDet=[];
   let tline='',neg='',res=null,applied=0,T=opt.tgt!==undefined?opt.tgt:TGT;TGT=null;const tn=T?esc(T.n):'',caS=T&&T.ca!=null&&T.ca!==''?` (CA ${esc(T.ca)})`:'';
   if(r.heal){const x=dice(r.dm(lvl));fHeal=x.t;fDet=[`${x.s}: ${x.r.join(' + ')}`];L.push(`${die('heal',x.t,'pos')} <span class="rlab">PV de cura</span> <small>(${x.s}: ${x.r.join(' + ')})</small>`);msg+=`: curou ${x.t}`;if(T){applied=fHeal;res='heal';tline=`→ ${tn}: +${fHeal} PV`}}
-  else{let mul=1,doD=true,hit=true;
-   if(r.hit!=null){const d20=rnd(20),cr=(k==='sol'&&S.tg.cur&&r.hx)?19:20;let crit=d20>=cr;const miss=d20===1;fHit=d20+r.hit;fMiss=miss;hit=!miss&&(crit||!T||T.ca==null||T.ca===''||fHit>=+T.ca);
+  else{let mul=1,doD=true,hit=true,advm='';
+   if(!opt.nopre&&window.GRIM&&GRIM.choose){const pb=(()=>{const inf=(SH[k].info.find(x=>/profici/i.test(x[0]))||[])[1]||'+2';const pf=parseInt(inf,10)||2;const md=v=>Math.floor((v-10)/2);const sg=n=>(n>=0?'+':'−')+Math.abs(n);
+     const pickAb=n=>{const pr=[r.hx?'Carisma':null,'Força','Destreza','Carisma','Sabedoria','Inteligência','Constituição'].filter(Boolean);for(const nm of pr){const a=SH[k].attrs.find(x=>x[0]===nm);if(a&&md(a[1])===n)return nm}return null};
+     const row=(a,b,cl)=>`<tr${cl?` class="${cl}"`:''}><td>${a}</td><td>${b}</td></tr>`;let t='';
+     if(r.hit!=null){const ab=r.hit-pf,an=pickAb(ab);t+=`<tr class="bh"><td colspan="2">Para acertar</td></tr>`+row('d20','1d20')+row('Proficiência',sg(pf))+(ab?row(an||'Outros bônus',sg(ab)):'')+row('Total','1d20 '+sg(r.hit),'bt');if(k==='sol'&&S.tg.cur&&r.hx)t+=row('Maldição do Hexblade','crítico em 19 ou 20','bn')}
+     if(r.save)t+=`<tr class="bh"><td colspan="2">Teste do alvo</td></tr>`+row('Resistência',esc(r.save));
+     const dm=String(r.dm(lvl)||'');const mm=dm.match(/^(\d*d\d+)\s*([+-]\s*\d+)?/);
+     if(mm){t+=`<tr class="bh"><td colspan="2">${r.heal?'Cura':'Dano'}</td></tr>`+row(r.heal?'Dados de cura':'Dado'+(r.t?' ('+esc(r.t)+')':''),mm[1]);if(mm[2]){const n=parseInt(mm[2].replace(/\s/g,''),10);const an=pickAb(n);t+=row(an||'Bônus',sg(n))}
+      if(k==='sol'&&r.hx&&S.tg.hex)t+=row('Bruxaria','+1d6 necrótico');if(k==='sol'&&r.hx&&S.tg.cur)t+=row('Maldição do Hexblade','+2');if(k==='ves'&&r.mel&&S.tg.marca)t+=row('Marca do Caçador','+1d6');if(k==='ves'&&r.mel)t+=row('Destruição Divina','pergunta depois do acerto','bn');if(r.hit!=null)t+=row('No crítico','dados dobrados','bn')}
+     return `<table class="pbk">${t}</table>`})();
+    const pv=await GRIM.choose({title:d.n,msg:r.hit!=null?'De onde vem cada número antes de rolar:':'O que entra nesta rolagem:',body:pb,buttons:r.hit!=null?[{v:'no',label:'Cancelar'},{v:'dis',label:'Desvantagem'},{v:'adv',label:'Vantagem'},{v:'go',label:'Rolar ataque',cls:'gold'}]:[{v:'no',label:'Cancelar'},{v:'go',label:r.heal?'Rolar cura':'Rolar dano',cls:'gold'}]});
+    if(pv!=='go'&&pv!=='adv'&&pv!=='dis')return;advm=pv==='go'?'':pv}
+   if(r.hit!=null){const r1=rnd(20),r2=advm?rnd(20):0,d20=advm==='adv'?Math.max(r1,r2):advm==='dis'?Math.min(r1,r2):r1,cr=(k==='sol'&&S.tg.cur&&r.hx)?19:20;let crit=d20>=cr;const miss=d20===1;fHit=d20+r.hit;fMiss=miss;hit=!miss&&(crit||!T||T.ca==null||T.ca===''||fHit>=+T.ca);
     let q=hit?'dmg':'none';
-    if(window.GRIM&&GRIM.choose)q=await GRIM.choose(hit?{title:crit?'CRÍTICO!':'Acertou!',big:String(fHit),tone:crit?'crit':'',msg:`${d.n} · d20 ${d20} + ${r.hit}${T?` contra ${tn}${caS}`:''}`,buttons:[{v:'none',label:'Não rolar'},...(crit?[]:[{v:'crit',label:'Rolar como crítico'}]),{v:'dmg',label:crit?'Rolar dano crítico':'Rolar dano',cls:'gold'}]}:{title:miss?'1 natural':'Errou',big:String(fHit),tone:'neg',msg:`${d.n}${T?` contra ${tn}${caS}`:''}`,buttons:[{v:'dmg',label:'O mestre liberou: rolar dano'},{v:'none',label:'Ok',cls:'gold'}]});
+    if(window.GRIM&&GRIM.choose)q=await GRIM.choose(hit?{title:crit?'CRÍTICO!':T?'Acertou!':'Para acertar',big:String(fHit),tone:crit?'crit':'',msg:`${d.n} · d20 ${advm?`(${r1}, ${r2}) ${advm==='adv'?'vantagem':'desvantagem'} → ${d20}`:d20} + ${r.hit}${T?` contra ${tn}${caS}`:' · compare com a CA do alvo'}`,buttons:[{v:'none',label:'Não rolar'},...(crit?[]:[{v:'crit',label:'Rolar como crítico'}]),{v:'dmg',label:crit?'Rolar dano crítico':'Rolar dano',cls:'gold'}]}:{title:miss?'1 natural':'Errou',big:String(fHit),tone:'neg',msg:`${d.n}${T?` contra ${tn}${caS}`:''}`,buttons:[{v:'dmg',label:'O mestre liberou: rolar dano'},{v:'none',label:'Ok',cls:'gold'}]});
     if(q==='crit')crit=true;doD=q==='dmg'||q==='crit';fCrit=crit;mul=crit?2:1;
     L.push(`${die('d20',fHit,crit?'crit':miss?'miss':'')} <span class="rlab">para acertar</span> <small>(d20 ${d20} + ${r.hit})${crit?' · CRÍTICO':miss?' · erro automático':''}</small>`);msg+=`: ${fHit} para acertar${crit?' (crítico)':''}`;fDet.push(`d20 ${d20} + ${r.hit}${crit?' · crítico':miss?' · erro automático':''}`)}
    if(r.save)L.push(`<small>Alvo faz teste de ${r.save}</small>`);
@@ -2913,7 +2924,7 @@ function openCreature(id,pre){CHD=null;const f=id?F[id]:null;pre=pre||{};CIMG=f?
   dlgClose()})}
 /* ---------- ataques de criatura ---------- */
 /* ---------- escolha ---------- */
-function choose(o){return new Promise(res=>{dlgOpen(`<div class="chz ${o.tone||''}">${o.big?`<div class="chbig">${o.big}</div>`:''}<h3>${o.title}</h3>${o.msg?`<p class="gsub">${o.msg}</p>`:''}<div class="gfoot chb">${o.buttons.map(b=>`<button type="button" class="btn ${b.cls||''}" data-v="${b.v}">${b.label}</button>`).join('')}</div></div>`,
+function choose(o){return new Promise(res=>{dlgOpen(`<div class="chz ${o.tone||''}">${o.big?`<div class="chbig">${o.big}</div>`:''}<h3>${o.title}</h3>${o.msg?`<p class="gsub">${o.msg}</p>`:''}${o.body||''}<div class="gfoot chb">${o.buttons.map(b=>`<button type="button" class="btn ${b.cls||''}" data-v="${b.v}">${b.label}</button>`).join('')}</div></div>`,
  e=>{const b=e.target.closest('[data-v]');if(!b)return;dlgClose('ok');res(b.dataset.v)},v=>{if(v!=='ok')res(undefined)});setTimeout(()=>{const g=DLG.querySelector('.btn.gold');g&&g.focus()},50)})}
 /* ---------- anúncios em tela cheia ---------- */
 const FXQ=[];let fxOn=false;
@@ -4673,6 +4684,15 @@ nav a[href="#combate"],.gdock .gdgo{display:none!important}
  .pact2.noslot .nsl{font-weight:700;margin-right:2px}
 }
 @keyframes rtIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+.pbk{width:100%;border-collapse:collapse;margin:6px 0 14px;font:14px 'Noto Sans',sans-serif;text-align:left}
+.pbk td{padding:5px 4px;border-bottom:1px solid var(--line,#3b3427)}
+.pbk td:last-child{text-align:right;font-weight:600;color:var(--head,#f3e6c6);white-space:nowrap}
+.pbk tr.bh td{text-align:left!important;padding-top:12px;border-bottom:0;font:700 11px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc,#c6a15b)}
+.pbk tr.bt td{border-bottom:2px solid var(--acc2,#8a6d38);font-weight:700}
+.pbk tr.bt td:last-child{color:var(--acc,#c6a15b)}
+.pbk tr.bn td{font-size:12.5px;color:var(--dim,#a99f8c)}
+.pbk tr.bn td:last-child{font-weight:400;color:var(--dim,#a99f8c)}
 </style>
 <script id="cmp-js">
 (()=>{
