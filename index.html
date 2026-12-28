@@ -312,7 +312,7 @@ document.addEventListener('DOMContentLoaded',()=>{
 })();
 </script>
 
-<nav aria-label="Personagens"><a href="#solan">Solan</a><a href="#elandril">Elandril</a><a href="#vesshira">Vesshira</a><span class="nsep" aria-hidden="true"></span><a href="#iluminuras">Iluminuras</a><a href="#combate">Combate</a><a href="#cronicas">Crônicas</a><a href="#cadernos">Cadernos</a><a href="#ficha">Ficha</a></nav>
+<nav aria-label="Personagens"><a href="#solan">Solan</a><a href="#elandril">Elandril</a><a href="#vesshira">Vesshira</a><span class="nsep" aria-hidden="true"></span><a href="#iluminuras">Iluminuras</a><a href="#combate">Combate</a><a href="#cronicas">Crônicas</a><a href="#missoes">Missões</a><a href="#cadernos">Cadernos</a><a href="#ficha">Ficha</a></nav>
 <script>
 (function(){const N=document.querySelector('nav');if(!N)return;const nv=document.createElement('div');nv.className='nscroll';[...N.childNodes].forEach(c=>nv.appendChild(c));N.prepend(nv);const mq=matchMedia('(max-width:760px)');
 function go(sm){if(!mq.matches)return;const a=nv.querySelector('a[aria-current=page]')||nv.querySelector('a[href="'+location.hash+'"]');if(!a)return;const L=a.offsetLeft-(nv.clientWidth-a.offsetWidth)/2+20;nv.scrollTo({left:Math.max(0,L),behavior:sm?'smooth':'auto'})}
@@ -2596,7 +2596,7 @@ lb.addEventListener('click',e=>{if(e.target===lb)lbShut()});
 lb.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')openAt(cur-1);if(e.key==='ArrowRight')openAt(cur+1)});
 gdraw();
 }
-const route=()=>{const c=location.hash==='#elandril'?'ela':location.hash==='#vesshira'?'ves':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'||location.hash==='#mapa'?'cmb':location.hash==='#cronicas'?'cro':location.hash==='#cadernos'?'cad':location.hash==='#ficha'?'fic':'sol';document.documentElement.classList.toggle('mapmode',location.hash==='#mapa');{const m=document.getElementById(c);if(m&&document.documentElement.dataset.c!==c){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}}document.documentElement.dataset.c=c;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===(({ela:'#elandril',ves:'#vesshira',ilu:'#iluminuras',sol:'#solan',cmb:'#combate',cro:'#cronicas',cad:'#cadernos',fic:'#ficha'})[c])?'page':'false'));document.title=c==='ela'?'Grimório de Solan · Elandril':c==='ves'?'Grimório de Solan · Vesshira':c==='ilu'?'Grimório de Solan · Iluminuras':c==='cmb'?(location.hash==='#mapa'?'Grimório de Solan · Mapa':'Grimório de Solan · Combate'):c==='cro'?'Grimório de Solan · Crônicas':c==='fic'?'Grimório de Solan · Ficha':c==='cad'?'Grimório de Solan · Cadernos':'Grimório de Solan'};
+const route=()=>{const c=location.hash==='#elandril'?'ela':location.hash==='#vesshira'?'ves':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'||location.hash==='#mapa'?'cmb':location.hash==='#cronicas'?'cro':location.hash==='#cadernos'?'cad':location.hash==='#missoes'?'mis':location.hash==='#ficha'?'fic':'sol';document.documentElement.classList.toggle('mapmode',location.hash==='#mapa');{const m=document.getElementById(c);if(m&&document.documentElement.dataset.c!==c){m.classList.remove('enter');void m.offsetWidth;m.classList.add('enter')}}document.documentElement.dataset.c=c;document.querySelectorAll('nav a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')===(({ela:'#elandril',ves:'#vesshira',ilu:'#iluminuras',sol:'#solan',cmb:'#combate',cro:'#cronicas',cad:'#cadernos',mis:'#missoes',fic:'#ficha'})[c])?'page':'false'));document.title=c==='ela'?'Grimório de Solan · Elandril':c==='ves'?'Grimório de Solan · Vesshira':c==='ilu'?'Grimório de Solan · Iluminuras':c==='cmb'?(location.hash==='#mapa'?'Grimório de Solan · Mapa':'Grimório de Solan · Combate'):c==='cro'?'Grimório de Solan · Crônicas':c==='fic'?'Grimório de Solan · Ficha':c==='cad'?'Grimório de Solan · Cadernos':c==='mis'?'Grimório de Solan · Missões':'Grimório de Solan'};
 const RM=matchMedia('(prefers-reduced-motion: reduce)'),FX=document.getElementById('fx');
 document.addEventListener('click',e=>{
  const s=e.target.closest('summary');if(!s)return;const d=s.parentElement;
@@ -2614,7 +2614,7 @@ document.addEventListener('click',e=>{
 });
 let lastPt=null,busy=null;
 document.querySelector('nav').addEventListener('pointerdown',e=>{lastPt=[e.clientX,e.clientY]});
-const tabOf=()=>location.hash==='#elandril'?'ela':location.hash==='#vesshira'?'ves':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'||location.hash==='#mapa'?'cmb':location.hash==='#cronicas'?'cro':location.hash==='#cadernos'?'cad':location.hash==='#ficha'?'fic':'sol';
+const tabOf=()=>location.hash==='#elandril'?'ela':location.hash==='#vesshira'?'ves':location.hash==='#iluminuras'?'ilu':location.hash==='#combate'||location.hash==='#mapa'?'cmb':location.hash==='#cronicas'?'cro':location.hash==='#cadernos'?'cad':location.hash==='#missoes'?'mis':location.hash==='#ficha'?'fic':'sol';
 function transition(c,swap){
  if(busy)busy();
  if(RM.matches||!FX.animate){swap();return}
@@ -3423,8 +3423,8 @@ const SID=(()=>{try{let v=sessionStorage.getItem('grim-pres');if(!v){v=Math.rand
 const COL={sol:'#c6a15b',ela:'#7fa8d6',ves:'#7cc4a0',gm:'#d9773f',vis:'#9d978c'};
 const NM={sol:'Solan',ela:'Elandril',ves:'Vesshira',gm:'Mestre',vis:'Visitante'};
 const IMG={sol:'solan.webp',ela:'elandril.webp',ves:'vesshira.webp'};
-const WHERE={sol:'na ficha do Solan',ela:'na ficha da Elandril',ves:'na ficha da Vesshira',ilu:'nas Iluminuras',cmb:'no Combate',cro:'nas Crônicas',cad:'nos Cadernos',fic:'na Ficha',map:'no Mapa'};
-const HREF={sol:'#solan',ela:'#elandril',ves:'#vesshira',ilu:'#iluminuras',cmb:'#combate',cro:'#cronicas',cad:'#cadernos',fic:'#ficha',map:'#combate'};
+const WHERE={sol:'na ficha do Solan',ela:'na ficha da Elandril',ves:'na ficha da Vesshira',ilu:'nas Iluminuras',cmb:'no Combate',cro:'nas Crônicas',cad:'nos Cadernos',mis:'nas Missões',fic:'na Ficha',map:'no Mapa'};
+const HREF={sol:'#solan',ela:'#elandril',ves:'#vesshira',ilu:'#iluminuras',cmb:'#combate',cro:'#cronicas',cad:'#cadernos',mis:'#missoes',fic:'#ficha',map:'#combate'};
 const ON=75e3,BEAT=25e3,OLD=864e5;
 const me=()=>window.GRIM_ME||'vis';
 const tab=()=>document.documentElement.classList.contains('mapmode')?'map':(document.documentElement.dataset.c||'sol');
@@ -4180,6 +4180,171 @@ if(document.documentElement.dataset.c==='cad'){booted=true;boot().then(()=>rende
 addEventListener('pagehide',()=>{if(dirty)flush()});
 })();
 </script>
+
+<style id="mis-css">
+html[data-c=mis] #mis{display:block}
+html[data-c=mis] body{background:#1a120c}
+html[data-c=mis] nav{background:rgba(26,18,12,.94);border-color:#4a3522}
+html[data-c=mis] nav a{color:#b8a284}
+html[data-c=mis] nav a[href="#missoes"]{color:#f0c987}
+#mis{min-height:100vh;background:repeating-linear-gradient(90deg,#2a1d12 0 38px,#24180f 38px 76px);color:#3a2a18;padding:26px max(16px,3vw) 60px}
+.mishead{max-width:1180px;margin:0 auto 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.mishead h1{margin:0;font:700 clamp(30px,4vw,44px) Cinzel,serif;color:#f3dcae;letter-spacing:.02em}
+.mishead p{margin:2px 0 0;font:italic 17px 'IM Fell English',Georgia,serif;color:#c9a46a}
+.mishead .st{font:13px 'Noto Sans',sans-serif;color:#c9b28f;border:1px solid #5a4329;border-radius:16px;padding:6px 12px}
+.scroll{--ink:#3b2412;--hand:'Kalam','Caveat',cursive;max-width:1180px;margin:0 auto;position:relative;padding:22px 0}
+.scroll::before,.scroll::after{content:"";position:absolute;left:-10px;right:-10px;height:26px;border-radius:13px;background:linear-gradient(180deg,#7a5230,#4a2f19 45%,#2e1c0e);box-shadow:0 6px 14px rgba(0,0,0,.5),inset 0 2px 0 rgba(255,220,170,.25);z-index:2}
+.scroll::before{top:0}.scroll::after{bottom:0}
+.parch{position:relative;display:grid;grid-template-columns:minmax(250px,.75fr) minmax(0,1.5fr);background:radial-gradient(ellipse at 30% 20%,#f6ead0,#ecd9b2 60%,#e0c695);box-shadow:inset 0 0 60px rgba(120,80,30,.35),inset 0 14px 18px -10px rgba(60,35,15,.5),inset 0 -14px 18px -10px rgba(60,35,15,.5);min-height:620px}
+.mside{padding:30px 20px 26px 26px;border-right:1px dashed rgba(110,75,35,.45)}
+.mside h2{margin:0 0 4px;font:700 20px Cinzel,serif;color:#4a2e14}
+.mside .sub{margin:0 0 14px;font:italic 14px 'IM Fell English',Georgia,serif;color:#7a5a36}
+.mnew{width:100%;min-height:42px;border:1.5px dashed rgba(110,75,35,.55);border-radius:10px;background:rgba(255,255,255,.25);color:#4a2e14;font:700 14px 'Noto Sans',sans-serif;cursor:pointer;margin-bottom:14px}
+.mnew:hover{background:rgba(255,255,255,.45)}
+.mgrp{margin:14px 0 4px;font:700 11px 'Noto Sans',sans-serif;letter-spacing:.1em;text-transform:uppercase;color:#8a6a42}
+.mlist{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.mlist button{width:100%;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border:0;border-radius:8px;background:none;text-align:left;cursor:pointer;color:var(--ink)}
+.mlist button:hover{background:rgba(140,95,40,.12)}
+.mlist button[aria-current=true]{background:rgba(140,95,40,.24)}
+.mlist b{font:22px/1.15 var(--hand);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mlist small{font:12px 'Noto Sans',sans-serif;color:#8a6a42;white-space:nowrap}
+.mlist .done b{text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:rgba(120,30,20,.7);color:#7a5a36}
+.mdot{width:10px;height:10px;border-radius:50%;background:#b08a4a}
+.mdot.alta{background:#a33b2a}.mdot.baixa{background:#7d8a5a}
+.mseal{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c8473a,#7e1d14);box-shadow:0 1px 2px rgba(0,0,0,.4);display:grid;place-items:center;color:#f6d7c8;font:700 10px 'Noto Sans',sans-serif}
+.mseal.fail{background:radial-gradient(circle at 35% 35%,#6b6b6b,#2e2e2e)}
+.mnone{font:italic 15px 'IM Fell English',Georgia,serif;color:#8a6a42;padding:8px 4px}
+.mmain{padding:30px 34px 26px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.mtop{display:flex;align-items:center;gap:10px}
+.mback{display:none;border:0;background:none;color:#8a6a42;font:700 13px 'Noto Sans',sans-serif;cursor:pointer}
+.mtitle{flex:1;min-width:0;border:0;background:none;color:var(--ink);font:34px/1.1 var(--hand);padding:2px 0;border-bottom:1.5px solid rgba(110,75,35,.4)}
+.mtitle:focus{outline:none;border-bottom-color:#a37a3a}
+.mmeta{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.mf{display:grid;gap:2px}
+.mf span{font:700 11px 'Noto Sans',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#8a6a42}
+.mf input,.mf textarea{border:0;border-bottom:1px solid rgba(110,75,35,.35);background:rgba(255,255,255,.18);color:var(--ink);font:20px/1.3 var(--hand);padding:4px 6px;border-radius:4px 4px 0 0;min-width:0}
+.mf input:focus,.mf textarea:focus{outline:none;background:rgba(255,255,255,.4);border-bottom-color:#a37a3a}
+.mrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mchip{min-height:32px;padding:0 12px;border:1px solid rgba(110,75,35,.45);border-radius:16px;background:none;color:#5a3d1e;font:600 13px 'Noto Sans',sans-serif;cursor:pointer}
+.mchip[aria-pressed=true]{background:#5a3d1e;color:#f6ead0;border-color:#5a3d1e}
+.mchip.alta[aria-pressed=true]{background:#a33b2a;border-color:#a33b2a}
+.mchip.baixa[aria-pressed=true]{background:#6c7a48;border-color:#6c7a48}
+.mobj{display:grid;gap:4px}
+.mobjh{display:flex;align-items:center;gap:10px}
+.mobjh .bar{flex:1;height:6px;border-radius:3px;background:rgba(110,75,35,.2);overflow:hidden}
+.mobjh .bar i{display:block;height:100%;background:#6c8a48}
+.mobjh small{font:12px 'Noto Sans',sans-serif;color:#7a5a36}
+.mo{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px}
+.mo input[type=checkbox]{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;border:1.5px solid #6c4a24;border-radius:4px;background:rgba(255,255,255,.35);cursor:pointer;display:grid;place-items:center}
+.mo input[type=checkbox]:checked{background:#6c4a24}
+.mo input[type=checkbox]:checked::after{content:'✓';color:#f6ead0;font:700 14px/1 'Noto Sans',sans-serif}
+.mo input[type=text]{border:0;background:none;color:var(--ink);font:21px/1.3 var(--hand);padding:2px 0;border-bottom:1px dotted rgba(110,75,35,.3);min-width:0}
+.mo input[type=text]:focus{outline:none;border-bottom-color:#a37a3a}
+.mo.ok input[type=text]{text-decoration:line-through;color:#8a6a42}
+.mo button{border:0;background:none;color:#a37a3a;font-size:18px;cursor:pointer;width:28px;height:28px;border-radius:50%}
+.mo button:hover{background:rgba(140,95,40,.15)}
+.mnotes{min-height:150px;resize:vertical;border:0;background:transparent;color:var(--ink);font:21px/30px var(--hand);background-image:repeating-linear-gradient(transparent 0 29px,rgba(110,75,35,.25) 29px 30px);background-attachment:local;padding:0;outline:none}
+.mfoot{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:10px;border-top:1px dashed rgba(110,75,35,.4)}
+.mfoot .by{font:13px 'Noto Sans',sans-serif;color:#7a5a36;margin-right:auto}
+.mbtn{min-height:38px;padding:0 14px;border:1px solid rgba(110,75,35,.5);border-radius:10px;background:rgba(255,255,255,.3);color:#4a2e14;font:700 13px 'Noto Sans',sans-serif;cursor:pointer}
+.mbtn:hover{background:rgba(255,255,255,.55)}
+.mbtn.gold{background:#5a3d1e;color:#f6ead0;border-color:#5a3d1e}
+.mbtn.gold:hover{background:#6e4b25}
+.mbtn.d{color:#8a2a1c;border-color:rgba(138,42,28,.4)}
+.mbtn.armed{background:#8a2a1c;color:#fff}
+.mmini{position:relative;margin:4px 0 0;padding:18px 20px 14px;background:linear-gradient(180deg,#f8eed8,#efdcb6);border:1px solid rgba(110,75,35,.35);border-radius:4px;box-shadow:0 8px 18px rgba(60,35,15,.25);transform:rotate(-.6deg)}
+.mmini::before,.mmini::after{content:"";position:absolute;left:-6px;right:-6px;height:10px;border-radius:5px;background:linear-gradient(180deg,#8a6036,#4a2f19)}
+.mmini::before{top:-5px}.mmini::after{bottom:-5px}
+.mmini h3{margin:0 0 6px;font:700 15px Cinzel,serif;color:#4a2e14}
+.mmini textarea{width:100%;box-sizing:border-box;min-height:90px;border:0;background:transparent;color:var(--ink);font:21px/28px var(--hand);background-image:repeating-linear-gradient(transparent 0 27px,rgba(110,75,35,.25) 27px 28px);outline:none;resize:vertical}
+.mmini p{margin:0;font:21px/28px var(--hand);color:var(--ink);white-space:pre-wrap}
+.mmini .mrow{margin-top:8px}
+.mmini .sealbig{position:absolute;right:16px;top:-14px;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#c8473a,#7e1d14);box-shadow:0 3px 6px rgba(0,0,0,.4);display:grid;place-items:center;color:#f6d7c8;font:700 11px Cinzel,serif;transform:rotate(8deg)}
+.mmini .sealbig.fail{background:radial-gradient(circle at 35% 35%,#777,#333)}
+.mempty{margin:auto;text-align:center;font:italic 18px 'IM Fell English',Georgia,serif;color:#7a5a36;display:grid;gap:12px;justify-items:center}
+.mempty b{font:30px var(--hand);font-style:normal;color:var(--ink)}
+.msv{font:12px 'Noto Sans',sans-serif;color:#8a6a42}
+@media(max-width:820px){.parch{grid-template-columns:1fr}.mside{border-right:0}.parch:not(.list) .mside{display:none}.parch.list .mmain{display:none}.mback{display:inline-flex}.mmeta{grid-template-columns:1fr}.mmain{padding:26px 18px 20px}.mside{padding:26px 18px 20px}}
+</style>
+<main id="mis" class="tab mis" aria-label="Missões">
+ <div class="mishead"><div><h1>Missões</h1><p>O que o grupo prometeu cumprir.</p></div><span class="st" id="mis-st">Todos veem e todos podem editar.</span></div>
+ <div class="scroll"><div class="parch list" id="mis-root"></div></div>
+</main>
+<script id="mis-js">
+(()=>{
+const $=id=>document.getElementById(id);const ROOT=$('mis-root');if(!ROOT)return;
+const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const NM={sol:'Solan',ela:'Elandril',ves:'Vesshira',gm:'Mestre'};
+const me=()=>NM[window.GRIM_ME]||'Alguém';
+const rid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmt=t=>{try{return new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}catch(e){return ''}};
+const LK='grim-missoes';
+let col=null,mode='local',M={},cur=null,dirty=false,saveT=null,booted=false,un=null;const PEND=new Set();
+const clean=m=>{const o=Object.assign({},m);delete o.closing;delete o.fimEdit;return o};
+const loadL=()=>{try{return JSON.parse(localStorage.getItem(LK)||'{}')}catch(e){return{}}};
+const saveL=()=>{try{localStorage.setItem(LK,JSON.stringify(M))}catch(e){}};
+const GR=[['ativa','Em andamento'],['pausada','Pausadas'],['fim','Concluídas']];
+const isFim=m=>m.st==='concluida'||m.st==='falhou';
+function list(){return Object.entries(M).filter(([,m])=>m&&!m.del).sort((a,b)=>{const pr={alta:0,normal:1,baixa:2};return (pr[a[1].pri]??1)-(pr[b[1].pri]??1)||(b[1].at||0)-(a[1].at||0)})}
+function prog(m){const o=m.obj||[];return o.length?[o.filter(x=>x.ok).length,o.length]:null}
+function save(id,now){const m=M[id];if(!m)return;PEND.add(id);m.by=me();m.at=Date.now();
+ const go=()=>{dirty=false;if(mode==='db'&&col)col.doc(id).set(clean(M[id])).then(()=>{const s=$('mis-sv');if(s)s.textContent='Guardado para todos.'}).catch(()=>{saveL();const s=$('mis-sv');if(s)s.textContent='Guardado neste aparelho.'});else{saveL();const s=$('mis-sv');if(s)s.textContent='Guardado neste aparelho.'}
+  const li=ROOT.querySelector(`[data-mid="${id}"] b`);if(li)li.textContent=M[id].t||'Missão sem nome'};
+ clearTimeout(saveT);if(now)go();else{dirty=true;const s=$('mis-sv');if(s)s.textContent='Escrevendo…';saveT=setTimeout(go,700)}}
+function side(){const L=list();
+ return `<div class="mside"><h2>Quadro de missões</h2><p class="sub">${L.filter(([,m])=>!isFim(m)).length} em aberto · ${L.filter(([,m])=>isFim(m)).length} concluídas</p><button type="button" class="mnew" data-mx="new">+ Nova missão</button>
+ ${GR.map(([g,n])=>{const it=L.filter(([,m])=>g==='fim'?isFim(m):(m.st||'ativa')===g);if(!it.length)return '';return `<p class="mgrp">${n}</p><ul class="mlist">${it.map(([id,m])=>{const p=prog(m);return `<li><button type="button" data-mid="${id}" aria-current="${id===cur}" class="${isFim(m)?'done':''}">${isFim(m)?`<span class="mseal${m.st==='falhou'?' fail':''}" title="${m.st==='falhou'?'Falhou':'Concluída'}">${m.st==='falhou'?'✕':'✓'}</span>`:`<span class="mdot ${m.pri||'normal'}" title="Prioridade ${m.pri||'normal'}"></span>`}<b>${esc(m.t||'Missão sem nome')}</b><small>${p&&!isFim(m)?p[0]+'/'+p[1]:fmt(m.at)}</small></button></li>`}).join('')}</ul>`}).join('')||'<p class="mnone">Nenhuma missão no quadro ainda.</p>'}</div>`}
+function main(){const m=cur&&M[cur];
+ if(!m)return `<div class="mmain"><button type="button" class="mback" data-mx="list">‹ Missões</button><div class="mempty"><b>Pergaminho em branco</b>Anote a próxima promessa do grupo.<button type="button" class="mbtn gold" data-mx="new">Escrever a primeira missão</button></div></div>`;
+ const p=prog(m),pri=m.pri||'normal',st=m.st||'ativa';
+ const fim=isFim(m)?`<div class="mmini"><span class="sealbig${st==='falhou'?' fail':''}">${st==='falhou'?'FALHA':'FEITO'}</span><h3>${st==='falhou'?'Como terminou':'Como foi concluída'}</h3>${m.fimEdit?`<textarea id="mis-fim" placeholder="Conte como foi…">${esc(m.fim||'')}</textarea><div class="mrow"><button type="button" class="mbtn gold" data-mx="fimsave">Guardar nota</button></div>`:`<p>${esc(m.fim||'Sem anotação.')}</p><div class="mrow"><button type="button" class="mbtn" data-mx="fimedit">Editar nota</button><button type="button" class="mbtn" data-mx="reopen">Reabrir missão</button></div>`}</div>`:'';
+ const closing=m.closing?`<div class="mmini"><h3>Concluir missão</h3><textarea id="mis-fim" placeholder="Como foi a conclusão? Quem ajudou, o que ganharam, o que ficou pendente…">${esc(m.fim||'')}</textarea><div class="mrow"><button type="button" class="mbtn gold" data-mx="done">Selar como concluída</button><button type="button" class="mbtn" data-mx="fail">Marcar como falha</button><button type="button" class="mbtn" data-mx="cancelclose">Cancelar</button></div></div>`:'';
+ return `<div class="mmain"><div class="mtop"><button type="button" class="mback" data-mx="list">‹ Missões</button><input class="mtitle" id="mis-t" maxlength="90" placeholder="Nome da missão" value="${esc(m.t||'')}" aria-label="Nome da missão"></div>
+ <div class="mmeta"><label class="mf"><span>Quem pediu</span><input data-mf="quem" value="${esc(m.quem||'')}" placeholder="Ex.: biblioteca de Candlekeep"></label><label class="mf"><span>Onde</span><input data-mf="onde" value="${esc(m.onde||'')}" placeholder="Local ou região"></label><label class="mf"><span>Recompensa</span><input data-mf="rec" value="${esc(m.rec||'')}" placeholder="Ouro, item, favor…"></label></div>
+ <div class="mrow"><span class="mf"><span>Prioridade</span></span>${[['alta','Urgente'],['normal','Normal'],['baixa','Quando der']].map(([v,n])=>`<button type="button" class="mchip ${v}" data-mp="${v}" aria-pressed="${pri===v}">${n}</button>`).join('')}${!isFim(m)?`<span style="flex:1"></span><button type="button" class="mchip" data-mx="pause" aria-pressed="${st==='pausada'}">${st==='pausada'?'Pausada · retomar':'Pausar'}</button>`:''}</div>
+ <div class="mobj"><div class="mobjh"><span class="mf"><span>Objetivos</span></span>${p?`<span class="bar"><i style="width:${Math.round(p[0]/p[1]*100)}%"></i></span><small>${p[0]} de ${p[1]}</small>`:''}</div>
+ ${(m.obj||[]).map(o=>`<div class="mo${o.ok?' ok':''}"><input type="checkbox" data-oc="${o.id}"${o.ok?' checked':''} aria-label="Concluir objetivo"><input type="text" data-ot="${o.id}" value="${esc(o.t)}" aria-label="Objetivo"><button type="button" data-od="${o.id}" aria-label="Remover objetivo">×</button></div>`).join('')}
+ <div class="mo"><span style="width:20px;text-align:center;color:#a37a3a">+</span><input type="text" id="mis-newobj" placeholder="Novo objetivo (Enter para adicionar)" aria-label="Novo objetivo"><span></span></div></div>
+ <label class="mf"><span>Pistas e anotações</span></label><textarea class="mnotes" id="mis-n" placeholder="Nomes, pistas, prazos…">${esc(m.notas||'')}</textarea>
+ ${fim}${closing}
+ <div class="mfoot"><span class="by">${m.by?`Atualizada por ${esc(m.by)} · ${fmt(m.at)}`:''} · <span class="msv" id="mis-sv">${mode==='db'?'Guardado para todos.':'Guardado neste aparelho.'}</span></span>${!isFim(m)&&!m.closing?'<button type="button" class="mbtn gold" data-mx="close">Concluir missão</button>':''}<button type="button" class="mbtn d" data-mx="del">Rasgar pergaminho</button></div></div>`}
+function render(){const keepList=ROOT.classList.contains('list');const L=list();if(cur&&!M[cur])cur=null;if(!cur&&L.length)cur=(L.find(([,m])=>!isFim(m))||L[0])[0];
+ ROOT.innerHTML=side()+main();if(!keepList||!cur)ROOT.classList.toggle('list',!cur?true:keepList)}
+function upd(f){if(!cur||!M[cur])return;f(M[cur])}
+ROOT.addEventListener('input',e=>{const t=e.target;if(!cur)return;
+ if(t.id==='mis-t'){upd(m=>m.t=t.value);save(cur)}
+ else if(t.dataset.mf){upd(m=>m[t.dataset.mf]=t.value);save(cur)}
+ else if(t.id==='mis-n'){upd(m=>m.notas=t.value);save(cur)}
+ else if(t.dataset.ot){upd(m=>{const o=(m.obj||[]).find(x=>x.id===t.dataset.ot);if(o)o.t=t.value});save(cur)}
+ else if(t.id==='mis-fim'){upd(m=>m.fim=t.value);save(cur)}});
+ROOT.addEventListener('change',e=>{const t=e.target;if(t.dataset.oc){upd(m=>{const o=(m.obj||[]).find(x=>x.id===t.dataset.oc);if(o)o.ok=t.checked});save(cur,true);render()}});
+ROOT.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='mis-newobj'){e.preventDefault();const v=e.target.value.trim();if(!v)return;upd(m=>{m.obj=m.obj||[];m.obj.push({id:rid(),t:v,ok:false})});save(cur,true);render();const n=$('mis-newobj');n&&n.focus()}});
+ROOT.addEventListener('click',e=>{const it=e.target.closest('[data-mid]');if(it){if(dirty)save(cur,true);cur=it.dataset.mid;ROOT.classList.remove('list');render();return}
+ const pr=e.target.closest('[data-mp]');if(pr){upd(m=>m.pri=pr.dataset.mp);save(cur,true);render();return}
+ const od=e.target.closest('[data-od]');if(od){upd(m=>m.obj=(m.obj||[]).filter(x=>x.id!==od.dataset.od));save(cur,true);render();return}
+ const b=e.target.closest('[data-mx]');if(!b)return;const a=b.dataset.mx;
+ if(a==='new'){if(dirty)save(cur,true);const id='m'+rid();M[id]={t:'',quem:'',onde:'',rec:'',pri:'normal',st:'ativa',obj:[],notas:'',c:Date.now()};cur=id;save(id,true);ROOT.classList.remove('list');render();setTimeout(()=>{const t=$('mis-t');t&&t.focus()},50);return}
+ if(a==='list'){ROOT.classList.add('list');return}
+ if(a==='pause'){upd(m=>m.st=m.st==='pausada'?'ativa':'pausada');save(cur,true);render();return}
+ if(a==='close'){upd(m=>m.closing=true);render();setTimeout(()=>{const t=$('mis-fim');t&&t.focus()},50);return}
+ if(a==='cancelclose'){upd(m=>{delete m.closing});render();return}
+ if(a==='done'||a==='fail'){upd(m=>{delete m.closing;m.st=a==='done'?'concluida':'falhou';m.fimAt=Date.now()});save(cur,true);render();return}
+ if(a==='fimedit'){upd(m=>m.fimEdit=true);render();return}
+ if(a==='fimsave'){upd(m=>{delete m.fimEdit});save(cur,true);render();return}
+ if(a==='reopen'){upd(m=>{m.st='ativa'});save(cur,true);render();return}
+ if(a==='del'){if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Rasgar mesmo?';setTimeout(()=>{if(b.isConnected){b.classList.remove('armed');b.textContent='Rasgar pergaminho'}},4000);return}
+  const id=cur;delete M[id];PEND.delete(id);cur=null;if(mode==='db'&&col)col.doc(id).delete().catch(()=>{});else saveL();render()}});
+async function boot(){const cx=await (window.GRIM_CTX||Promise.resolve(null));
+ if(cx&&cx.db){col=cx.db.collection('missoes');mode='db';if(un){try{un()}catch(e){}}
+  un=col.onSnapshot(s=>{const o={};s.docs.forEach(d=>o[d.id]=d.data());for(const id of [...PEND]){if(o[id])PEND.delete(id);else if(M[id])o[id]=M[id]}
+   if(cur&&M[cur]&&o[cur]){['closing','fimEdit'].forEach(k=>{if(M[cur][k])o[cur][k]=M[cur][k]})}
+   if(dirty&&cur&&M[cur])o[cur]=M[cur];M=o;const busy=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#mis-root .mmain');if(document.documentElement.dataset.c==='mis'&&!dirty&&!busy)render()},()=>{mode='local';M=loadL();render()})}
+ else{M=loadL();render()}}
+new MutationObserver(ms=>{const was=ms[0]&&ms[0].oldValue;if(document.documentElement.dataset.c==='mis'){if(was==='mis')return;if(!booted){booted=true;boot()}else render()}else if(dirty&&cur)save(cur,true)}).observe(document.documentElement,{attributes:true,attributeOldValue:true,attributeFilter:['data-c']});
+if(document.documentElement.dataset.c==='mis'){booted=true;boot()}
+})();
+</script>
+
 
 <style id="cmp-css">
 /* ===== Compêndio (busca unificada) ===== */
