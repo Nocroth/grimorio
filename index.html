@@ -2450,8 +2450,14 @@ for(const k in C){
   root.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f===S.f));
   const t=q.value.trim().toLowerCase();
   const it=c.items.filter(d=>(S.f==='todas'||d.a===S.f)&&(!t||(d.n+' '+d.p.join(' ')).toLowerCase().includes(t)));
-  const gs=[...new Set(it.map(d=>d.g))];
-  list.innerHTML=gs.length?gs.map(g=>`<details class="grp fold group" data-fold="g:${g}"${t||isOpen('g:'+g)?' open':''}><summary><h3>${g}</h3>${chev}</summary>${S.view==='cartas'?`<div class="cards">${it.filter(d=>d.g===g).map(tcg).join('')}</div>`:it.filter(d=>d.g===g).map(card).join('')}</details>`).join(''):(t?'<p class="empty">Nada encontrado com essa busca.</p>':`<p class="empty">Nada na categoria “${L[S.f]||S.f}” por enquanto.</p>`);
+  const isSp=g=>/^Magias/.test(g);const slv=d=>{const x=SPK&&SPK[d.id];if(x&&x.lv)return x.lv;const m=/(\d)º/.exec(d.g);return m?+m[1]:0};
+  const gs=[];it.forEach(d=>{const g=isSp(d.g)?'Magias':d.g;if(!gs.includes(g))gs.push(g)});
+  const body=arr=>S.view==='cartas'?`<div class="cards">${arr.map(tcg).join('')}</div>`:arr.map(card).join('');
+  const grp=(id,title,inner,lvl)=>`<details class="grp fold group${lvl?' sub':''}" data-fold="g:${id}"${t||isOpen('g:'+id)?' open':''}><summary><h3>${title}</h3>${chev}</summary>${inner}</details>`;
+  list.innerHTML=gs.length?gs.map(g=>{if(g!=='Magias')return grp(g,g,body(it.filter(d=>d.g===g)));
+    const sp=it.filter(d=>isSp(d.g));const subs=[];sp.forEach(d=>{const key=/racia/i.test(d.g)?'r':String(slv(d));if(!subs.includes(key))subs.push(key)});subs.sort((a,b)=>a==='r'?1:b==='r'?-1:+a-+b);
+    return grp('Magias',`Magias <span class="cnt">(${sp.length})</span>`,subs.map(key=>{const arr=sp.filter(d=>(/racia/i.test(d.g)?'r':String(slv(d)))===key);const nm=key==='r'?'Raciais':key==='0'?'Outras':key+'º círculo';return grp('Magias/'+key,`${nm} <span class="cnt">(${arr.length})</span>`,body(arr),1)}).join(''))}).join('')
+   :(t?'<p class="empty">Nada encontrado com essa busca.</p>':`<p class="empty">Nada na categoria “${L[S.f]||S.f}” por enquanto.</p>`);
   animate();
  }
  function animate(){
@@ -4717,6 +4723,11 @@ dialog.skm[open]{animation:skIn .22s cubic-bezier(.2,.8,.3,1)}
 .factive button{min-height:30px;padding:0 10px;border:1px solid var(--acc2);border-radius:15px;background:var(--pan);color:var(--acc);font:600 12.5px 'Noto Sans',sans-serif;cursor:pointer}
 .factive button b{margin-left:4px;font-size:14px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+.lib .list details.grp.sub{margin:4px 0 8px 10px;border:0;background:none}
+.lib .list details.grp.sub>summary h3{font-size:15px;margin:8px 0 6px;color:var(--dim)}
+.lib .list details.grp.sub>summary{min-height:0;padding:4px 0}
+.lib .list h3 .cnt{font:400 13px 'Noto Sans',sans-serif;color:var(--dim)}
 </style>
 <script id="cmp-js">
 (()=>{
