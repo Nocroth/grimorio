@@ -4532,7 +4532,7 @@ nav a[href="#combate"],.gdock .gdgo{display:none!important}
 @media (min-width:1100px){
  :is(#sol,#ela,#ves).pnl{grid-template-areas:"bar bar bar" "fi jo gr";grid-template-rows:auto 1fr;grid-template-columns:minmax(220px,260px) minmax(0,1fr) minmax(300px,360px)}
  :is(#sol,#ela,#ves).pnl>footer{grid-row:3}
- :is(#sol,#ela,#ves).pnl>.pleft{display:grid;gap:10px;grid-area:fi;align-content:start;padding-left:max(16px,2vw);position:sticky;top:140px}
+ :is(#sol,#ela,#ves).pnl>.pleft{display:grid;gap:10px;grid-area:fi;align-content:start;padding-left:max(16px,2vw);position:sticky;top:calc(76px + var(--pbh,96px))}
  :is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=ficha]:not(.on),:is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=inv]:not(.on){display:none}
  :is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=ficha].on,:is(#sol,#ela,#ves).pnl.tab.tabbed section[data-sec=inv].on{display:block;position:fixed;top:0;right:0;bottom:0;width:min(520px,94vw);z-index:60;background:var(--bg);border-left:1px solid var(--acc2);overflow:auto;padding:18px 20px 40px;box-shadow:-20px 0 40px rgba(0,0,0,.5);grid-area:auto;min-height:0}
  :is(#sol,#ela,#ves).pnl [data-sec=jogo]{padding:0}
@@ -4621,6 +4621,31 @@ nav a[href="#combate"],.gdock .gdgo{display:none!important}
  :is(#sol,#ela,#ves).pnl [data-sec=grim] .list details{margin-bottom:4px;border-radius:8px}
  :is(#sol,#ela,#ves).pnl [data-sec=grim] .list .group h3{font-size:14px;margin:14px 0 6px}
  :is(#sol,#ela,#ves).pnl [data-sec=grim] .list .group>summary{min-height:0;padding:0}
+}
+
+/* Barra principal em duas linhas */
+@media (min-width:1100px){
+ :is(#sol,#ela,#ves).pnl>.pbar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"pid . pact" "hud st st";gap:10px 16px;align-items:center;padding:14px max(16px,2vw)}
+ .pbar .pid{grid-area:pid;max-width:none}
+ .pbar .pid b{font-size:24px}
+ .pbar .pid span{font-size:13px}
+ .pbar .phud{grid-area:hud}
+ .pbar .pstats{grid-area:st;flex-wrap:nowrap;min-width:0}
+ .pbar .stats{flex-wrap:wrap!important;flex:0 1 auto;min-width:0}
+ .pbar .stat{flex:none;min-height:50px;padding:8px 14px;align-items:center}
+ .pbar .stat b{font-size:19px}
+ .pbar .stat span{font-size:12px}
+ .pbar .chero{flex:none;margin-left:auto}
+ .pbar .pact{grid-area:pact;margin-left:0}
+ .phb{min-width:260px;padding:8px 14px}
+ .phn b{font-size:19px}
+ .phbar{height:8px;border-radius:4px}
+ :is(#sol,#ela,#ves).pnl.tabbed section[data-sec=grim]{top:calc(76px + var(--pbh,96px))!important;max-height:calc(100vh - 86px - var(--pbh,96px))!important}
+}
+@media (min-width:1100px) and (max-width:1320px){
+ .pbar .pact .pbtn span{display:none}
+ .pbar .pact .pbtn{padding:0;width:38px;justify-content:center}
+ .pbar .stat span{font-size:11px}
 }
 </style>
 <script id="cmp-js">
@@ -4747,6 +4772,7 @@ function bar(root,on){let b=root.querySelector(':scope>.pbar');const k=root.id;c
   if(ch&&ch.parentNode!==b.querySelector('.pstats'))b.querySelector('.pstats').appendChild(ch);
   if(pvt&&pvt.parentNode!==b.querySelector('.pslot'))b.querySelector('.pslot').appendChild(pvt);
   hp0(root,k);
+  const setH=()=>{if(b.isConnected)root.style.setProperty('--pbh',b.offsetHeight+'px')};setH();if(!b.__ro){b.__ro=new ResizeObserver(setH);b.__ro.observe(b)}
   const jt=root.querySelector('[data-sec=jogo] .jtabs'),pa=root.querySelector('[data-sec=jogo] .jpane[data-p=painel]');if(jt&&pa){keep(jt);if(jt.previousElementSibling!==pa)pa.after(jt)}
  }else{[st,ch,vit,pvt].forEach(home);{const jt=root.querySelector('[data-sec=jogo] .jtabs'),pa=root.querySelector('[data-sec=jogo] .jpane[data-p=painel]');if(jt&&pa&&jt.nextElementSibling!==pa)pa.before(jt)}if(b)b.remove()}}
 document.addEventListener('grim-sheet',e=>{const r=document.getElementById(e.detail);if(r)requestAnimationFrame(()=>hp0(r,e.detail))});
